@@ -166,12 +166,14 @@ def create_app(config=None):
         response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
-        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+        response.headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' https://printpro3d.lk; style-src 'self' 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
         return response
 
     @app.errorhandler(400)
     @app.errorhandler(409)
     def invalid(error):
+        if request.accept_mimetypes.best=='application/json':
+            return jsonify(error=error.description),error.code
         return render_template('error.html', message=error.description), error.code
 
     @app.route('/login', methods=['GET', 'POST'])
@@ -342,6 +344,13 @@ def create_app(config=None):
         return jsonify(intake.catalog(refresh=not app.config.get('TESTING')))
 
     def create_delivery_job(order_id,method):
+        import json
+        saved=db().execute('SELECT l.items_json FROM leads l JOIN orders o ON o.lead_id=l.id WHERE o.id=?',(order_id,)).fetchone()
+        if saved and saved['items_json']:
+            counts={'Black':0,'White':0,'Gray':0}
+            for item in json.loads(saved['items_json']):
+                if item.get('id')==8 and item.get('color') in counts:counts[item['color']]+=item['quantity']
+            db().execute('INSERT OR REPLACE INTO rack_counts VALUES(?,?,?,?,?)',(order_id,counts['Black'],counts['White'],counts['Gray'],'POS item quantities'))
         if method=='hand':
             db().execute("UPDATE orders SET status='awaiting_collection' WHERE id=?",(order_id,))
         else:
