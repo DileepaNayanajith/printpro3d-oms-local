@@ -1,0 +1,1029 @@
+[
+  {
+    "id": 8,
+    "title": "Hot Wheels 1:64 Display Rack — 10 Slots",
+    "price": 1850,
+    "bulkMin": 3,
+    "bulkPrice": 1750,
+    "thumbnail": "/products/hot-wheels-rack-main.jpg",
+    "category": "display-racks",
+    "stock": null,
+    "badge": "For collectors",
+    "colors": [
+      "White",
+      "Black",
+      "Gray"
+    ],
+    "images": [
+      "/products/hot-wheels-rack-main.jpg",
+      "/products/hot-wheels-rack-6.jpg",
+      "/products/hot-wheels-rack-9.jpg",
+      "/products/hot-wheels-rack-4.jpg",
+      "/products/hot-wheels-rack-1.jpg",
+      "/products/hot-wheels-rack-2.jpg",
+      "/products/hot-wheels-rack-5.jpg",
+      "/products/hot-wheels-rack-7.jpg",
+      "/products/hot-wheels-rack-8.jpg"
+    ],
+    "colorImages": {
+      "White": "/products/hot-wheels-rack-9.jpg",
+      "Black": "/products/hot-wheels-rack-6.jpg",
+      "Gray": "/products/hot-wheels-rack-4.jpg"
+    },
+    "description": "Give your 1:64 collection a display of its own. Each rack has 10 slots, and you can combine more racks as your collection grows. Choose White, Black or Gray, or mix colours across your order. Display cars are not included.",
+    "sku": "P3D-HW-RACK-10",
+    "features": [
+      "10 slots per rack",
+      "Fits 1:64 display cars",
+      "White, Black and Gray choices"
+    ],
+    "photoNote": "Owner-provided photos. Display cars are not included."
+  },
+  {
+    "id": 1001,
+    "title": "ESP32 Development Board — 30 Pin USB-C",
+    "sku": "P3D-ESP32-30P-C",
+    "price": 1550,
+    "thumbnail": "/products/esp32-30p-c.webp",
+    "category": "development-boards",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A 30-pin ESP32 development board with a USB Type-C connector for Wi-Fi projects, connected sensors and everyday electronics prototyping.",
+    "features": [
+      "30-pin board",
+      "USB Type-C",
+      "ESP32 platform"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1002,
+    "title": "STM32 Blue Pill Development Board",
+    "sku": "P3D-STM32-BLUE",
+    "price": 600,
+    "thumbnail": "/products/stm32-blue.webp",
+    "category": "development-boards",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A compact STM32 Blue Pill board for learning embedded programming, connecting sensors and building microcontroller projects.",
+    "features": [
+      "Blue Pill form factor",
+      "STM32 development platform"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1003,
+    "title": "STM32 Black Pill — STM32F411CEU6",
+    "sku": "P3D-STM32-F411-BLK",
+    "price": 1550,
+    "thumbnail": "/products/stm32-f411-blk.webp",
+    "category": "development-boards",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "An STM32F411CEU6 Black Pill development board for embedded projects, sensor interfaces and compact controllers.",
+    "features": [
+      "STM32F411CEU6 microcontroller",
+      "Black Pill form factor"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1005,
+    "title": "Arduino Nano Compatible Board — USB-C",
+    "sku": "P3D-NANO-C",
+    "price": 1150,
+    "thumbnail": "/products/nano-c.webp",
+    "category": "development-boards",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A compact Arduino Nano-compatible development board with USB Type-C for programming and power. A practical choice for small controllers, sensor projects and robotics.",
+    "features": [
+      "Nano-compatible form factor",
+      "USB Type-C"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1008,
+    "title": "ESP32-C3 SuperMini Development Board",
+    "sku": "P3D-ESP32-C3-MINI",
+    "price": 850,
+    "thumbnail": "/products/esp32-c3-mini.webp",
+    "category": "development-boards",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A compact ESP32-C3 SuperMini board for Wi-Fi and Bluetooth LE projects where space matters. Suitable for connected sensors and small DIY controllers.",
+    "features": [
+      "ESP32-C3 platform",
+      "SuperMini form factor",
+      "Wi-Fi and Bluetooth LE"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1018,
+    "title": "ESP32-S3 SuperMini Development Board",
+    "sku": "P3D-ESP32-S3-MINI",
+    "price": 1550,
+    "thumbnail": "/products/esp32-s3-mini.webp",
+    "category": "development-boards",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A compact ESP32-S3 SuperMini board for connected electronics, sensor interfaces and space-saving embedded projects. Includes Wi-Fi and Bluetooth LE connectivity.",
+    "features": [
+      "ESP32-S3 platform",
+      "SuperMini form factor",
+      "Wi-Fi and Bluetooth LE"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1024,
+    "title": "1:32 Model Car Display Rack — 4 Slots",
+    "sku": "P3D-RACK-132-4",
+    "price": 1500,
+    "category": "display-racks",
+    "thumbnail": "/products/rack-132-black.webp",
+    "description": "Give your 1:32 model car collection a dedicated display with this four-slot rack. The open-front design keeps each car visible while bringing your collection together in one tidy display.",
+    "features": [
+      "For 1:32 model cars",
+      "4 display slots",
+      "Open-front display design",
+      "Rack only — model cars not included"
+    ],
+    "images": [
+      "/products/rack-132-black.webp",
+      "/products/rack-132-green.webp",
+      "/products/rack-132-display.webp"
+    ],
+    "photoNote": "Photos show black and green examples. Contact PRINTPRO3D for current colour availability. Model cars shown are display examples and are not included.",
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1027,
+    "title": "S119 Drone Battery",
+    "sku": "P3D-S119-BATTERY",
+    "price": 2200,
+    "category": "drone-spare-parts",
+    "thumbnail": "/products/s119-battery-reference.jpg",
+    "description": "Replacement battery for the S119 drone. Price is for one battery. Confirm the casing, connector and battery specification against your existing pack before ordering.",
+    "features": [
+      "For S119 drones",
+      "One replacement battery"
+    ],
+    "images": [
+      "/products/s119-battery-reference.jpg"
+    ],
+    "photoNote": "Online reference photo; appearance, labels and connector layout may differ from current stock. Specifications printed in a reference photo are not a capacity or performance guarantee. Price is for one listed part only.",
+    "stock": 2,
+    "badge": "Reference image",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1028,
+    "title": "E88 Drone Battery",
+    "sku": "P3D-E88-BATTERY",
+    "price": 1100,
+    "category": "drone-spare-parts",
+    "thumbnail": "/products/e88-battery-reference.jpg",
+    "description": "Replacement battery for the E88 drone. Price is for one battery. Match the casing, connector and battery specification to your existing pack before ordering.",
+    "features": [
+      "For E88 drones",
+      "One replacement battery"
+    ],
+    "images": [
+      "/products/e88-battery-reference.jpg"
+    ],
+    "photoNote": "Online reference photo; appearance, labels and connector layout may differ from current stock. Specifications printed in a reference photo are not a capacity or performance guarantee. Price is for one listed part only.",
+    "stock": 5,
+    "badge": "Reference image",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1029,
+    "title": "E88 Drone Arm — Single",
+    "sku": "P3D-E88-ARM",
+    "price": 750,
+    "category": "drone-spare-parts",
+    "thumbnail": "/products/e88-arm-reference.jpg",
+    "description": "Replacement arm for an E88 drone. Price is per one arm, not a complete set. Confirm the required front/rear and left/right position, colour and included components with PRINTPRO3D before ordering.",
+    "features": [
+      "For E88 drones",
+      "Price per one arm",
+      "Confirm arm position before ordering"
+    ],
+    "images": [
+      "/products/e88-arm-reference.jpg"
+    ],
+    "photoNote": "Online reference photo; appearance, labels and connector layout may differ from current stock. Specifications printed in a reference photo are not a capacity or performance guarantee. Price is for one listed part only. The reference image shows several arm positions; Rs. 750 is for one arm only. Motor and propeller inclusion must be confirmed.",
+    "stock": null,
+    "badge": "Reference image",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1030,
+    "title": "E88 / E99 / K13 Brushed Drone Camera",
+    "sku": "P3D-E88-E99-K13-CAMERA",
+    "price": 1250,
+    "category": "drone-spare-parts",
+    "thumbnail": "/products/e88-e99-k13-camera-reference.jpg",
+    "description": "Replacement camera for brushed-model variants of E88, E99 and K13 drones. Price is for one camera. Check the connector, mounting and drone revision before ordering; compatibility should not be assumed for brushless variants.",
+    "features": [
+      "For E88 / E99 / K13 brushed variants",
+      "One replacement camera",
+      "Confirm connector and revision"
+    ],
+    "images": [
+      "/products/e88-e99-k13-camera-reference.jpg"
+    ],
+    "photoNote": "Online reference photo; appearance, labels and connector layout may differ from current stock. Specifications printed in a reference photo are not a capacity or performance guarantee. Price is for one listed part only.",
+    "stock": null,
+    "badge": "Reference image",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1031,
+    "title": "S119 Drone Camera",
+    "sku": "P3D-S119-CAMERA",
+    "price": 2000,
+    "category": "drone-spare-parts",
+    "thumbnail": "/products/image-unavailable.svg",
+    "description": "Replacement camera for the S119 drone. Price is for one camera. Confirm the mounting, wiring connector and drone revision before ordering.",
+    "features": [
+      "For S119 drones",
+      "One replacement camera",
+      "Confirm connector and revision"
+    ],
+    "images": null,
+    "photoNote": "An accurate model-specific product photo is not available yet. Contact PRINTPRO3D to confirm the part before ordering.",
+    "stock": null,
+    "badge": "Photo coming soon",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1032,
+    "title": "S119 Drone Motor with ESC",
+    "sku": "P3D-S119-MOTOR-ESC",
+    "price": 1550,
+    "category": "drone-spare-parts",
+    "thumbnail": "/products/image-unavailable.svg",
+    "description": "Replacement S119 drone motor supplied with an electronic speed controller (ESC). Price is for one motor with ESC. Confirm the required motor position/rotation, connector and drone revision before ordering.",
+    "features": [
+      "For S119 drones",
+      "One motor with ESC",
+      "Confirm motor position and connector"
+    ],
+    "images": null,
+    "photoNote": "An accurate model-specific product photo is not available yet. Contact PRINTPRO3D to confirm the part before ordering.",
+    "stock": null,
+    "badge": "Photo coming soon",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1025,
+    "title": "RC Rock Crawler — 2WD",
+    "sku": "P3D-RC-CRAWLER-2WD",
+    "price": 2400,
+    "category": "rc-cars",
+    "thumbnail": "/products/rc-crawler-2wd-reference.jpg",
+    "description": "A 2WD remote-control rock crawler for RC play with off-road styling. Contact PRINTPRO3D to confirm the exact model, body design, colour and package contents before ordering.",
+    "features": [
+      "2WD drive",
+      "Remote-control car",
+      "Off-road crawler style"
+    ],
+    "images": [
+      "/products/rc-crawler-2wd-reference.jpg"
+    ],
+    "photoNote": "Reference image only, not a photo of our current stock. Exact model, body design, colour and included accessories are not verified. Contact PRINTPRO3D to confirm these details before ordering.",
+    "stock": null,
+    "badge": "Reference image",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1026,
+    "title": "RC Rock Climber — 4WD",
+    "sku": "P3D-RC-CLIMBER-4WD",
+    "price": 11900,
+    "category": "rc-cars",
+    "thumbnail": "/products/rc-climber-4wd-reference.jpg",
+    "description": "A four-wheel-drive remote-control rock climber for RC enthusiasts, with off-road crawler styling. Contact PRINTPRO3D to confirm the exact model, body design, colour and package contents before ordering.",
+    "features": [
+      "4WD drive",
+      "Remote-control car",
+      "Off-road crawler style"
+    ],
+    "images": [
+      "/products/rc-climber-4wd-reference.jpg"
+    ],
+    "photoNote": "Reference image only, not a photo of our current stock. Exact model, body design, colour and included accessories are not verified. Contact PRINTPRO3D to confirm these details before ordering.",
+    "stock": null,
+    "badge": "Reference image",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1021,
+    "title": "Mochi Companion Robot",
+    "sku": "P3D-MOCHI-ROBOT",
+    "price": 3500,
+    "category": "robotics",
+    "thumbnail": "/products/mochi-box.webp",
+    "description": "Meet Mochi, a compact companion robot with a 3D-printed casing and OLED face. Built with an ESP32-C3 SuperMini and a 0.96-inch I2C OLED display, Mochi adds a little character to your desk. The package includes the provided project code.",
+    "features": [
+      "ESP32-C3 SuperMini controller",
+      "0.96-inch I2C OLED display",
+      "3D-printed casing",
+      "Project code provided with the package"
+    ],
+    "images": [
+      "/products/mochi-box.webp",
+      "/products/mochi-black.webp",
+      "/products/mochi-dashboard.webp",
+      "/products/mochi-packed.webp",
+      "/products/mochi-lineup.webp",
+      "/products/mochi-hand.webp"
+    ],
+    "photoNote": "Photos show different casing finishes. Contact PRINTPRO3D for current casing colour availability. Price is for one robot.",
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1022,
+    "title": "Mochi DIY Pack",
+    "sku": "P3D-MOCHI-DIY",
+    "price": 2800,
+    "category": "robotics",
+    "thumbnail": "/products/mochi-diy.webp",
+    "description": "Build your own Mochi companion robot with this DIY pack. Includes an ESP32-C3 SuperMini, a 0.96-inch I2C OLED display, casing and provided project code. Assembly and programming are required.",
+    "features": [
+      "ESP32-C3 SuperMini",
+      "0.96-inch I2C OLED display",
+      "Casing included",
+      "Project code provided",
+      "DIY assembly required"
+    ],
+    "images": [
+      "/products/mochi-diy.webp",
+      "/products/mochi-lineup.webp"
+    ],
+    "photoNote": "The component photo also shows a touch module; it is not listed as a confirmed pack inclusion. The casing photo shows several examples; the pack includes one casing.",
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1023,
+    "title": "Skeleton Figure Pack — 4 Figures, 10 cm",
+    "sku": "P3D-SKELETON-4-10CM",
+    "price": 1250,
+    "category": "3d-printed-models",
+    "thumbnail": "/products/skeleton-pack.webp",
+    "description": "A pack of four 10 cm skeleton figures with weapons, ready to bring character to a shelf, desk or miniature display. Arrange the figures into your own themed scene.",
+    "features": [
+      "4 skeleton figures per pack",
+      "10 cm figure height",
+      "Weapons included"
+    ],
+    "images": [
+      "/products/skeleton-pack.webp"
+    ],
+    "photoNote": "Owner-provided photo of the skeleton figures and accessories.",
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1004,
+    "title": "DS18B20 Temperature Probe",
+    "sku": "P3D-DS18B20-PROBE",
+    "price": 300,
+    "thumbnail": "/products/ds18b20-probe.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A cable-mounted DS18B20 digital temperature probe for remote temperature measurements and monitoring projects. Uses a 1-Wire data interface.",
+    "features": [
+      "DS18B20 temperature sensor",
+      "1-Wire interface",
+      "Cable-mounted probe"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1006,
+    "title": "L298N Motor Driver Module",
+    "sku": "P3D-L298N",
+    "price": 550,
+    "thumbnail": "/products/l298n.webp",
+    "category": "robotics",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A dual H-bridge motor driver module for controlling the direction and speed of DC motors in robot cars and other motor-driven projects.",
+    "features": [
+      "L298N driver",
+      "Dual H-bridge",
+      "DC motor control"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1007,
+    "title": "1.3″ White OLED Display — SH1106",
+    "sku": "P3D-OLED-13-WHT",
+    "price": 990,
+    "thumbnail": "/products/oled-13-wht.webp",
+    "category": "displays",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A 1.3-inch OLED module with white display output and an SH1106 driver IC. Use it to show sensor readings, menus and status information in compact electronics projects.",
+    "features": [
+      "1.3-inch display",
+      "White output",
+      "SH1106 driver IC"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1009,
+    "title": "eSUN PLA+ 1 kg — White",
+    "sku": "P3D-ESUN-PLA-WHT",
+    "price": 4900,
+    "thumbnail": "/products/esun-pla-wht.webp",
+    "category": "filament",
+    "stock": 0,
+    "badge": "Sold out",
+    "description": "A 1 kg spool of eSUN PLA+ filament in white for FDM 3D printing. Suitable for everyday models, prototypes and printed accessories.",
+    "features": [
+      "eSUN PLA+",
+      "1 kg spool",
+      "White"
+    ],
+    "photoNote": "Reference photo; spool design and packaging may vary.",
+    "color": "White",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1010,
+    "title": "eSUN PLA+ 1 kg — Black",
+    "sku": "P3D-ESUN-PLA-BLK",
+    "price": 4900,
+    "thumbnail": "/products/esun-pla-blk.webp",
+    "category": "filament",
+    "stock": 0,
+    "badge": "Sold out",
+    "description": "A 1 kg spool of eSUN PLA+ filament in black for FDM 3D printing. Suitable for everyday models, prototypes and printed accessories.",
+    "features": [
+      "eSUN PLA+",
+      "1 kg spool",
+      "Black"
+    ],
+    "photoNote": "Reference photo; spool design and packaging may vary.",
+    "color": "Black",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1011,
+    "title": "eSUN PLA+ 1 kg — Gray",
+    "sku": "P3D-ESUN-PLA-GRY",
+    "price": 4900,
+    "thumbnail": "/products/esun-pla-gry.webp",
+    "category": "filament",
+    "stock": 0,
+    "badge": "Sold out",
+    "description": "A 1 kg spool of eSUN PLA+ filament in gray for FDM 3D printing. Suitable for everyday models, prototypes and printed accessories.",
+    "features": [
+      "eSUN PLA+",
+      "1 kg spool",
+      "Gray"
+    ],
+    "photoNote": "Reference photo; spool design and packaging may vary.",
+    "color": "Gray",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1012,
+    "title": "HC-SR04 Ultrasonic Sensor",
+    "sku": "P3D-HC-SR04",
+    "price": 250,
+    "thumbnail": "/products/hc-sr04.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "An HC-SR04 ultrasonic distance sensor for obstacle detection, robot navigation and non-contact distance measurement projects.",
+    "features": [
+      "Ultrasonic distance sensing",
+      "Trigger and echo interface"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1013,
+    "title": "0.96″ Blue OLED Display — I2C",
+    "sku": "P3D-OLED-096-BLU",
+    "price": 750,
+    "thumbnail": "/products/oled-096-blu.webp",
+    "category": "displays",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A compact 0.96-inch OLED display with blue output and an I2C interface. Add sensor readouts, text and simple graphics to your electronics projects.",
+    "features": [
+      "0.96-inch display",
+      "Blue output",
+      "I2C interface"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1014,
+    "title": "4WD Acrylic Car Chassis Kit",
+    "sku": "P3D-CHASSIS-4WD",
+    "price": 1950,
+    "thumbnail": "/products/chassis-4wd.webp",
+    "category": "robotics",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A standard acrylic 4WD car chassis kit for building a DIY robot vehicle. A starting platform for obstacle-avoidance and other robotics projects.",
+    "features": [
+      "Acrylic chassis",
+      "Four-wheel-drive layout",
+      "DIY robot platform"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1015,
+    "title": "TTP223 Touch Sensor",
+    "sku": "P3D-TTP223",
+    "price": 50,
+    "thumbnail": "/products/ttp223.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A TTP223 capacitive touch sensor module for adding a touch-controlled input to DIY lights, switches and microcontroller projects.",
+    "features": [
+      "TTP223 capacitive touch sensing",
+      "Touch input module"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1016,
+    "title": "IR Sensor Module",
+    "sku": "P3D-IR-MODULE",
+    "price": 150,
+    "thumbnail": "/products/ir-module.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "An infrared sensor module for DIY sensing and automation projects. A useful component for learning infrared detection with a microcontroller.",
+    "features": [
+      "Infrared sensing module",
+      "DIY electronics"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1017,
+    "title": "PIR Motion Sensor Module",
+    "sku": "P3D-PIR-MODULE",
+    "price": 750,
+    "thumbnail": "/products/pir-module.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A passive infrared motion sensor module for detecting movement in DIY alarms, automatic lighting and microcontroller projects.",
+    "features": [
+      "Passive infrared sensing",
+      "Motion detection"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1019,
+    "title": "DHT11 Temperature & Humidity Sensor",
+    "sku": "P3D-DHT11",
+    "price": 250,
+    "thumbnail": "/products/dht11.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A DHT11 digital temperature and humidity sensor for simple indoor monitoring, learning projects and DIY environmental readouts.",
+    "features": [
+      "Temperature and humidity sensing",
+      "Digital data output"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1020,
+    "title": "DHT22 Temperature & Humidity Sensor",
+    "sku": "P3D-DHT22",
+    "price": 450,
+    "thumbnail": "/products/dht22.webp",
+    "category": "sensors",
+    "stock": null,
+    "badge": "New arrival",
+    "description": "A DHT22 digital temperature and humidity sensor for environmental monitoring and microcontroller-based weather projects.",
+    "features": [
+      "Temperature and humidity sensing",
+      "Digital data output"
+    ],
+    "photoNote": "Reference photo; board layout, headers and packaging may vary.",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1,
+    "title": "JS39P Drone",
+    "price": 15500,
+    "thumbnail": "/products/js39p.jpg",
+    "category": "drones",
+    "stock": 0,
+    "badge": "Sold out",
+    "sku": "P3D-JS39P",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 2,
+    "title": "Drone Air (Display Remote)",
+    "price": 13500,
+    "thumbnail": "/products/droneair.webp",
+    "category": "drones",
+    "stock": 0,
+    "badge": "Sold out",
+    "sku": "P3D-DRONE-AIR",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 3,
+    "title": "E88 Drone",
+    "price": 5750,
+    "thumbnail": "/products/e88-drone.jpg",
+    "category": "drones",
+    "stock": 0,
+    "badge": "Sold out",
+    "sku": "P3D-E88",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 4,
+    "title": "E99 Max Drone",
+    "price": 9500,
+    "thumbnail": "/products/e99-max.png",
+    "category": "drones",
+    "stock": 0,
+    "badge": "Sold out",
+    "sku": "P3D-E99-MAX",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 5,
+    "title": "K13 Max Drone",
+    "price": 8500,
+    "thumbnail": "/products/k13-max.jpg",
+    "category": "drones",
+    "stock": 0,
+    "badge": "Sold out",
+    "sku": "P3D-K13-MAX",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 6,
+    "title": "D99S Defender RC Crawler",
+    "price": 18500,
+    "thumbnail": "/products/d99s-defender.jpg",
+    "category": "rc-cars",
+    "stock": 3,
+    "badge": "4WD",
+    "sku": "P3D-D99S",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 7,
+    "title": "MN82T RC Truck",
+    "price": 18500,
+    "thumbnail": "/products/mn82-t.jpg",
+    "category": "rc-cars",
+    "stock": 5,
+    "badge": "Off-road",
+    "sku": "P3D-MN82T",
+    "colors": null,
+    "images": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1033,
+    "title": "Smoke RC Car — 2WD Rechargeable",
+    "sku": "P3D-RC-SMOKE-2WD",
+    "price": 3350,
+    "category": "rc-cars",
+    "thumbnail": "/products/smoke-rc-car-2wd-front.jpg",
+    "description": "Bring extra excitement to RC play with this brand-new, rechargeable 2WD smoke-effect car. Its black-and-yellow off-road buggy styling, chunky tread tyres and visible spring suspension give it a bold look. Suitable for ages 6 and up, as marked on the packaging.",
+    "features": [
+      "Smoke effect",
+      "2WD (two-wheel drive)",
+      "Rechargeable car",
+      "Spring suspension / shock absorption",
+      "Large tread tyres",
+      "Black-and-yellow off-road buggy design",
+      "Ages 6+",
+      "Brand-new condition"
+    ],
+    "images": [
+      "/products/smoke-rc-car-2wd-front.jpg",
+      "/products/smoke-rc-car-2wd-rear.jpg",
+      "/products/smoke-rc-car-2wd-top.jpg",
+      "/products/smoke-rc-car-2wd-box.jpg"
+    ],
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1034,
+    "title": "1911 Electric Gel Blaster",
+    "sku": "P3D-GEL-1911",
+    "price": 2800,
+    "category": "gel-blasters",
+    "thumbnail": "/products/1911-gel-blaster-side.jpg",
+    "description": "A 1911-style electric gel-ball toy blaster with a black body, orange accents and a top-mounted gel-ball hopper. The packaging identifies it as a Sheng Ye Toys 1911 Electric Mode model with USB charging. For ages 14+. Wear suitable eye protection and never aim at faces or animals.",
+    "features": [
+      "Electric gel-ball toy blaster",
+      "Rechargeable battery with USB charging",
+      "Top-mounted gel-ball hopper",
+      "Black finish with orange accents",
+      "Ages 14+ (as marked on packaging)",
+      "Use suitable eye protection"
+    ],
+    "images": [
+      "/products/1911-gel-blaster-side.jpg",
+      "/products/1911-gel-blaster-angle.jpg",
+      "/products/1911-gel-blaster-detail.jpg",
+      "/products/1911-gel-blaster-box-front.jpg",
+      "/products/1911-gel-blaster-box-back.jpg"
+    ],
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1035,
+    "title": "Hot Wheels Card Wall Hanger — 4-Card Holder",
+    "sku": "P3D-HW-CARD-HOLDER-4",
+    "price": 300,
+    "category": "display-racks",
+    "thumbnail": "/products/hot-wheels-four-card-holder-front.jpg",
+    "description": "Keep your carded car collection on display with this black wall hanger, designed to hold four car cards in a vertical arrangement. Slide the card edges into the side rails to display the cars in their packaging. Price is for one holder only; cars and cards shown in the photos are not included.",
+    "features": [
+      "Holds 4 car cards",
+      "Vertical wall-display design",
+      "Side rails hold the card edges",
+      "Black 3D-printed holder",
+      "Holder only — cars and cards not included"
+    ],
+    "images": [
+      "/products/hot-wheels-four-card-holder-front.jpg",
+      "/products/hot-wheels-four-card-holder-wall.jpg"
+    ],
+    "stock": null,
+    "badge": "New arrival",
+    "colors": null,
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null
+  },
+  {
+    "id": 1036,
+    "title": "AI Robot DIY Kit — ESP32-S3",
+    "sku": "P3D-AI-ROBOT-DIY-S3",
+    "price": 6990,
+    "category": "robotics",
+    "thumbnail": "/products/ai-robot-diy-kit.png",
+    "images": [
+      "/products/ai-robot-diy-kit.png"
+    ],
+    "stock": null,
+    "badge": "New arrival",
+    "colors": [
+      "Black",
+      "White"
+    ],
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null,
+    "description": "Build your own Wi-Fi-enabled AI robot with voice chat, animated eyes and touch control. Choose a Black or White 3D-printed case. This is a DIY kit: assembly and Wi-Fi are required. Islandwide delivery available.",
+    "features": [
+      "AI voice chat",
+      "Animated eyes and touch control",
+      "Wi-Fi enabled — Wi-Fi required",
+      "ESP32-S3 controller",
+      "1.3-inch OLED display",
+      "Microphone and speaker",
+      "MAX98357A amplifier",
+      "Li-Po battery, USB-C charger and power switch",
+      "3D-printed case in Black or White",
+      "DIY kit — assembly required"
+    ]
+  },
+  {
+    "id": 1037,
+    "title": "AI Desk Buddy — Smart AI Companion",
+    "sku": "P3D-AI-DESK-BUDDY",
+    "price": 7500,
+    "category": "robotics",
+    "thumbnail": "/products/ai-desk-buddy.jpg",
+    "images": [
+      "/products/ai-desk-buddy.jpg"
+    ],
+    "video": "/products/ai-desk-buddy-demo.mp4",
+    "stock": null,
+    "badge": "New arrival",
+    "colors": [
+      "Black",
+      "White"
+    ],
+    "colorImages": null,
+    "bulkMin": null,
+    "bulkPrice": null,
+    "description": "Meet your cute and smart AI desk companion, locally built by PrintPro3D. Enjoy English AI voice chat, animated eyes, games and handy everyday tools in a custom 3D-printed design. A companion for your desk or workspace, or a unique gift. Wi-Fi connectivity and a rechargeable battery. Islandwide delivery available.",
+    "features": [
+      "AI voice chat in English",
+      "Cute animated eyes and desktop pet",
+      "Built-in games",
+      "Digital clock and countdown timer",
+      "Weather forecast",
+      "Smart touch controls",
+      "Wi-Fi connectivity",
+      "Rechargeable battery",
+      "Custom 3D-printed design — Black or White",
+      "Locally built by PrintPro3D"
+    ]
+  }
+]

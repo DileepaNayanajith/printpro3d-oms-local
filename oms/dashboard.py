@@ -51,7 +51,7 @@ def overview(c):
         counts,warning=rack_breakdown(d['product'],d['quantity'])
         if d['black'] is not None:counts={k:d[k] for k in COLORS};warning=''
         d['racks']=sum(counts.values());d['colours']=counts;d['warning']=warning
-        d['to_send']=d['status']!='dispatched' and d['courier_status'] not in handed
+        d['to_send']=d['status'] not in ('dispatched','collected') and d['courier_status'] not in handed
         all_colours.update(counts)
         if d['to_send']:colours.update(counts)
         stages[d['status']]+=1

@@ -14,7 +14,7 @@ from functools import wraps
 from werkzeug.security import check_password_hash
 
 from flask import Flask, abort, g, redirect, render_template, request, session, url_for, Response, send_file, jsonify
-from . import automation, labels, sms, whatsapp, confirmations, dashboard, fde_reports, remote, website, handover, courier_followup, site_analytics, meta_conversions
+from . import intake, automation, labels, sms, whatsapp, confirmations, dashboard, fde_reports, remote, website, handover, courier_followup, site_analytics, meta_conversions
 
 
 SCHEMA = '''
@@ -83,6 +83,7 @@ def create_app(config=None):
     with app.app_context():
         db().executescript(SCHEMA)
         db().execute('PRAGMA journal_mode=WAL')
+        intake.migrate(db())
         automation.migrate(db())
         labels.migrate(db())
         sms.migrate(db())
@@ -306,7 +307,7 @@ def create_app(config=None):
         match='%'+query+'%'
         return render_template('index.html',q=query,
             leads=db().execute("SELECT leads.*, (SELECT 'WEB-' || printf('%06d',lead_id) FROM website_orders WHERE lead_id=leads.id) AS website_reference FROM leads WHERE status IN ('new','callback') AND (name LIKE ? OR phone LIKE ?) ORDER BY id DESC",(match,match)).fetchall(),
-            orders=db().execute('''SELECT o.*,l.name,l.product,l.quantity,l.cod_cents FROM orders o
+            orders=db().execute('''SELECT o.*,l.name,l.product,l.quantity,l.cod_cents,l.delivery_method FROM orders o
             JOIN leads l ON l.id=o.lead_id WHERE l.name LIKE ? OR l.phone LIKE ? OR o.tracking LIKE ? OR
             printf('PP3D-%06d',o.id) LIKE ? ORDER BY o.id DESC''',(match,match,match,match)).fetchall())
 
@@ -331,7 +332,29 @@ def create_app(config=None):
             abort(400, 'Check COD, quantity and weight. COD allows two decimal places.')
         if any(len(v) > 2000 for v in data.values() if isinstance(v, str)):
             abort(400, 'A field is too long.')
+        try:intake.apply(data,request.form)
+        except ValueError as exc:abort(400,str(exc))
         return data
+
+    @app.get('/intake-products')
+    @role_required(admin=True)
+    def intake_products():
+        return jsonify(intake.catalog(refresh=not app.config.get('TESTING')))
+
+    def create_delivery_job(order_id,method):
+        if method=='hand':
+            db().execute("UPDATE orders SET status='awaiting_collection' WHERE id=?",(order_id,))
+        else:
+            db().execute('INSERT INTO booking_jobs(order_id,reference) VALUES(?,?)',(order_id,f'PP3D-{order_id:06d}'))
+
+    @app.post('/orders/<int:order_id>/hand-delivered')
+    @role_required(admin=True)
+    def hand_delivered(order_id):
+        with db():
+            changed=db().execute("UPDATE orders SET status='collected' WHERE id=? AND status='awaiting_collection' AND lead_id IN (SELECT id FROM leads WHERE delivery_method='hand')",(order_id,)).rowcount
+            if not changed:abort(409,'This order is not waiting for hand delivery.')
+            event(order_id,'Handed directly to customer / collected')
+        return redirect(url_for('order',order_id=order_id))
 
     @app.post('/leads')
     @role_required(admin=True)
@@ -342,7 +365,7 @@ def create_app(config=None):
         if confirm:
             if not re.fullmatch(r'[A-Za-z0-9_-]{20,80}',key):
                 abort(400,'Reload the order form before saving.')
-            if not all(data[k] for k in ('address','city','product')) or data['weight_g']<=0:
+            if not all(data[k] for k in ('address','city','product')) or (data['delivery_method']=='courier' and data['weight_g']<=0):
                 abort(400,'Confirm address, city, product and packed weight before saving the order.')
             data.update(status='qualified',intake_key=key)
         with db():
@@ -354,7 +377,7 @@ def create_app(config=None):
             cur = db().execute('INSERT INTO leads('+','.join(data)+') VALUES('+','.join('?' for _ in data)+')', tuple(data.values()))
             if confirm:
                 order_id=db().execute('INSERT INTO orders(lead_id) VALUES(?)',(cur.lastrowid,)).lastrowid
-                db().execute('INSERT INTO booking_jobs(order_id,reference) VALUES(?,?)',(order_id,f'PP3D-{order_id:06d}'))
+                create_delivery_job(order_id,data['delivery_method'])
                 labels.enqueue(db(),order_id)
                 sms.queue(db(),order_id,'processing')
                 event(order_id,'caller saved confirmed Meta order; label ready for batch printing')
@@ -377,7 +400,7 @@ def create_app(config=None):
                     abort(400,'Verify the bank payment slip before confirming this order. COD remains zero.')
             if action not in ('save','qualify','reject','callback'):
                 abort(400, 'Unknown action.')
-            if action == 'qualify' and (not all(data[k] for k in ('address','city','product')) or data['weight_g'] <= 0):
+            if action == 'qualify' and (not all(data[k] for k in ('address','city','product')) or (data['delivery_method']=='courier' and data['weight_g'] <= 0)):
                 abort(400, 'Confirm address, city, product and parcel weight before qualifying.')
             with db():
                 db().execute('BEGIN IMMEDIATE')
@@ -391,7 +414,7 @@ def create_app(config=None):
                 db().execute('UPDATE leads SET status=? WHERE id=?',(status,lead_id))
                 if action == 'qualify':
                     order_id = db().execute('INSERT INTO orders(lead_id) VALUES(?)',(lead_id,)).lastrowid
-                    db().execute('INSERT INTO booking_jobs(order_id,reference) VALUES(?,?)',(order_id,f'PP3D-{order_id:06d}'))
+                    create_delivery_job(order_id,data['delivery_method'])
                     labels.enqueue(db(),order_id)
                     sms.queue(db(),order_id,'processing')
                     event(order_id,'qualified; label ready for batch printing')
