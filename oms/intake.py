@@ -18,7 +18,7 @@ def catalog(refresh=False):
 
 def migrate(c):
     cols={r[1] for r in c.execute('PRAGMA table_info(leads)')}
-    for key,kind in [('delivery_method',"TEXT NOT NULL DEFAULT 'courier'"),('catalog_product_id','INTEGER'),('product_color',"TEXT NOT NULL DEFAULT ''"),('items_json',"TEXT NOT NULL DEFAULT ''")]:
+    for key,kind in [('delivery_method',"TEXT NOT NULL DEFAULT 'courier'"),('catalog_product_id','INTEGER'),('product_color',"TEXT NOT NULL DEFAULT ''"),('items_json',"TEXT NOT NULL DEFAULT ''"),('discount_type',"TEXT NOT NULL DEFAULT 'fixed'"),('discount_value',"TEXT NOT NULL DEFAULT '0'"),('discount_cents','INTEGER NOT NULL DEFAULT 0')]:
         if key not in cols:c.execute('ALTER TABLE leads ADD COLUMN '+key+' '+kind)
     c.commit()
 
@@ -30,6 +30,7 @@ def apply(data,form):
     pid=form.get('catalog_product_id','')
     if form.get('items_json'):
         apply_cart(data,form['items_json'],method)
+        apply_discount(data,form,method)
     elif pid:
         p=next((p for p in catalog() if str(p['id'])==str(pid)),None)
         if not p:raise ValueError('Choose a product from the list again.')
@@ -83,3 +84,18 @@ def apply_cart(data,raw,method):
     _,height=Paragraph(escape('1 x '+summary),ParagraphStyle('items',fontName='Helvetica',fontSize=9,leading=11.7)).wrap(128*mm,9*mm)
     if height>9*mm:raise ValueError('These item names are too long for one parcel label. Split this order or use shorter custom names.')
     data.update(items_json=json.dumps(items,ensure_ascii=False),product=summary,quantity=1,cod_cents=total+(40000 if method=='courier' else 0))
+
+
+def apply_discount(data,form,method):
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+    kind=form.get('discount_type','fixed')
+    if kind not in ('fixed','percent'):raise ValueError('Choose a fixed or percentage discount.')
+    try:
+        value=Decimal(str(form.get('discount_value','0') or '0'))
+        if not value.is_finite() or value<0 or value>10000000 or value!=value.quantize(Decimal('.01')):raise ValueError()
+    except (ValueError,InvalidOperation):raise ValueError('Enter a valid discount with up to 2 decimal places.')
+    subtotal=data['cod_cents']-(40000 if method=='courier' else 0)
+    if kind=='percent' and value>100:raise ValueError('Percentage discount cannot exceed 100%.')
+    cents=int((Decimal(subtotal)*value/100 if kind=='percent' else value*100).quantize(Decimal('1'),rounding=ROUND_HALF_UP))
+    if cents>subtotal:raise ValueError('Discount cannot exceed the product subtotal.')
+    data.update(discount_type=kind,discount_value=str(value),discount_cents=cents,cod_cents=data['cod_cents']-cents)
