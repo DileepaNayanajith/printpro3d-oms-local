@@ -451,6 +451,21 @@ def create_app(config=None):
                                job=db().execute('SELECT * FROM booking_jobs WHERE order_id=?',(order_id,)).fetchone(),
                                events=db().execute('SELECT * FROM events WHERE order_id=? ORDER BY id',(order_id,)).fetchall())
 
+    @app.get('/orders/<int:order_id>/invoice')
+    @role_required(admin=True)
+    def invoice(order_id):
+        import json
+        row = get_order(order_id)
+        items = json.loads(row['items_json'] or '[]')
+        subtotal = sum(round(i['price'] * 100) * i['quantity'] for i in items)
+        sender = {'name': 'PRINTPRO3D', 'address': '', 'phone': ''}
+        try:
+            sender.update(labels.load_settings(app.instance_path)['sender'])
+        except (OSError, ValueError, KeyError):
+            pass
+        return render_template('invoice.html', order=row, items=items,
+                               subtotal=subtotal, sender=sender)
+
     @app.get('/orders/<int:order_id>/whatsapp')
     @role_required()
     def whatsapp_update(order_id):
