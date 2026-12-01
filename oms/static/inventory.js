@@ -1,0 +1,1 @@
+document.getElementById('stock-search').addEventListener('input', e => {const q=e.target.value.toLowerCase();document.querySelectorAll('[data-stock-row]').forEach(row=>row.hidden=!row.cells[0].textContent.toLowerCase().includes(q));});

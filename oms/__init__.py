@@ -14,7 +14,7 @@ from functools import wraps
 from werkzeug.security import check_password_hash
 
 from flask import Flask, abort, g, redirect, render_template, request, session, url_for, Response, send_file, jsonify
-from . import intake, automation, labels, sms, whatsapp, confirmations, dashboard, fde_reports, remote, website, handover, courier_followup, site_analytics, meta_conversions
+from . import inventory, intake, automation, labels, sms, whatsapp, confirmations, dashboard, fde_reports, remote, website, handover, courier_followup, site_analytics, meta_conversions
 
 
 SCHEMA = '''
@@ -84,6 +84,7 @@ def create_app(config=None):
         db().executescript(SCHEMA)
         db().execute('PRAGMA journal_mode=WAL')
         intake.migrate(db())
+        inventory.migrate(db())
         automation.migrate(db())
         labels.migrate(db())
         sms.migrate(db())
@@ -251,9 +252,21 @@ def create_app(config=None):
         from datetime import datetime
         from zoneinfo import ZoneInfo
         stamp=lambda value: datetime.fromtimestamp(value,ZoneInfo('Asia/Colombo')).strftime('%d %b %Y, %I:%M %p') if value else 'Not synced yet'
-        return render_template('dashboard.html',data=dashboard.overview(db()),
+        return render_template('dashboard.html',stock=inventory.snapshot(db()),data=dashboard.overview(db()),
             totals={r['status']:dict(r) for r in db().execute('SELECT * FROM fde_report_totals')},
             callbacks=courier_followup.rows(db()),now=int(time.time()),reports=fde_reports.REPORTS,sync=db().execute('SELECT * FROM fde_report_sync WHERE id=1').fetchone(),stamp=stamp)
+
+    @app.route('/inventory',methods=['GET','POST'])
+    @role_required(admin=True)
+    def stock_management():
+        if request.method=='POST':
+            if (has_users() or app.config['ADMIN_PASSWORD']) and session.get('role')!='admin':abort(403)
+            with db():
+                db().execute('BEGIN IMMEDIATE')
+                try:inventory.adjust(db(),request.form,session.get('username','owner'))
+                except ValueError as exc:abort(409,str(exc))
+            return redirect('/inventory?saved=1')
+        return render_template('inventory.html',products=inventory.products(db()),moves=db().execute('SELECT * FROM stock_moves ORDER BY id DESC LIMIT 50').fetchall())
 
     @app.post('/dashboard/callbacks/<int:order_id>/contacted')
     @role_required(admin=True)
@@ -341,10 +354,15 @@ def create_app(config=None):
     @app.get('/intake-products')
     @role_required(admin=True)
     def intake_products():
-        return jsonify(intake.catalog(refresh=not app.config.get('TESTING')))
+        stock=inventory.snapshot(db())
+        return jsonify([dict(p,stock=stock.get(str(p['id']),p.get('stock'))) for p in intake.catalog(refresh=not app.config.get('TESTING'))])
 
     def create_delivery_job(order_id,method):
         import json
+        stock_order=get_order(order_id)
+        if not db().execute('SELECT 1 FROM website_orders WHERE lead_id=?',(stock_order['id'],)).fetchone():
+            try:inventory.consume(db(),inventory.order_items(stock_order),'order:'+str(order_id),session.get('username','staff'))
+            except ValueError as exc:abort(409,str(exc))
         saved=db().execute('SELECT l.items_json FROM leads l JOIN orders o ON o.lead_id=l.id WHERE o.id=?',(order_id,)).fetchone()
         if saved and saved['items_json']:
             counts={'Black':0,'White':0,'Gray':0}

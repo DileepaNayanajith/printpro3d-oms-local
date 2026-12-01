@@ -6,7 +6,7 @@ import re
 import secrets
 from pathlib import Path
 from flask import Blueprint, request, jsonify
-from . import customers, site_analytics, meta_conversions, order_email
+from . import inventory, customers, site_analytics, meta_conversions, order_email
 
 
 def register(app, db):
@@ -26,6 +26,10 @@ def register(app, db):
             token = os.environ.get('OMS_WEBSITE_TOKEN', '').strip() or (path.read_text().strip() if path.exists() else '')
         if not token or not secrets.compare_digest(request.headers.get('Authorization', ''), 'Bearer '+token):
             return jsonify(error='Unauthorized'), 401
+
+    @bp.get('/api/website/stock')
+    def stock():
+        return jsonify(stock=inventory.snapshot(db()))
 
     @bp.post('/api/website/visit')
     def visit():
@@ -81,6 +85,8 @@ def register(app, db):
             if old:
                 if old['digest'] != digest: return jsonify(error='This checkout was already saved with different details.'), 409
                 return jsonify(reference='WEB-%06d'%old['lead_id'], status='received'), 200
+            try:inventory.consume(db(),data.get('items',[]),'website:'+key,'website')
+            except ValueError as exc:return jsonify(error=str(exc)),409
             fields['notes'] = ('Website order | '+('Cash on delivery' if payment=='cod' else 'BANK PAYMENT UNVERIFIED — confirm payment before dispatch')+' | Total Rs. %.2f\n'%(amount/100)+fields['notes'])
             # Full amount remains visible for review; never assume a bank payment was received.
             fields.update(quantity=quantity,cod_cents=0 if payment=='bank' else amount,weight_g=0,status='new')

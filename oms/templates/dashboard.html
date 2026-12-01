@@ -1,6 +1,7 @@
 {% extends 'base.html' %}{% block content %}
 <div class="hero"><div><p class="eyebrow">PRINTPRO3D / BUSINESS OVERVIEW</p><h1>Your business at a glance.</h1><p class="muted">All-time OMS orders · amounts in LKR · courier timestamps in Sri Lanka time</p></div><a class="button" href="/">Add an order →</a></div>
 <p><a class="button" href="/website-overview">Website visitors & orders →</a> <a class="button" href="/handovers">View parcel handover counts →</a></p>
+<section><h2>Stock overview</h2><p><strong>{{ stock|length }}</strong> managed products · <strong>{{ stock.values()|sum }}</strong> units available · <strong>{{ stock.values()|select("equalto",0)|list|length }}</strong> sold out</p><a class="button" href="/inventory">Manage stock →</a></section>
 {% include "rack_margin.html" %}
 {% include "ad_payments.html" %}
 <div class="stats overview-cards">
