@@ -54,6 +54,7 @@ def apply_cart(data,raw,method):
         if not isinstance(r,dict):raise ValueError('Invalid cart item.')
         q=r.get('quantity');pid=r.get('id');color=r.get('color','')
         if type(q)!=int or not 1<=q<=99:raise ValueError('Quantity must be between 1 and 99.')
+        if r.get('kind')=='print_grams' and pid is not None:raise ValueError('A custom print cannot be a catalogue product.')
         if pid is not None:
             if type(pid)!=int or pid not in products:raise ValueError('Product no longer available. Select it again.')
             p=products[pid]
@@ -64,11 +65,21 @@ def apply_cart(data,raw,method):
         else:
             title=str(r.get('title','')).strip();color=''
             if not title or len(title)>80:raise ValueError('Custom item name must be 1–80 characters.')
+            if r.get('kind')=='print_grams':
+                try:
+                    grams=Decimal(str(r.get('grams')))
+                    if not grams.is_finite() or not 0<grams<=100000 or grams!=grams.quantize(Decimal('.01')):raise ValueError()
+                except (ValueError,InvalidOperation):raise ValueError('Enter a valid print weight in grams (up to 2 decimals).')
+                price=grams*12
+                title=title+' ('+format(grams,'f')+'g @ Rs.12/g)'
+            else:
+                price=r.get('price')
             try:
-                price=Decimal(str(r.get('price')))
+                price=Decimal(str(price))
                 if not price.is_finite() or price<0 or price>10000000 or price!=price.quantize(Decimal('.01')):raise ValueError()
             except (ValueError,InvalidOperation):raise ValueError('Enter a valid custom price.')
         items.append(dict(id=pid,title=title,color=color,quantity=q,price=float(price)))
+        if r.get('kind')=='print_grams':items[-1].update(kind='print_grams',grams=str(grams),rate_per_gram=12)
     total=0
     for r in items:
         p=products.get(r['id'])
