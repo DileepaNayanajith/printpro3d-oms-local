@@ -10,6 +10,10 @@ Emails go out through [Resend](https://resend.com) over HTTPS. Railway blocks SM
    - OMS_EMAIL_FROM (address only, on the verified domain, e.g. orders@printpro3d.lk)
    - OMS_EMAIL_REPLY_TO (optional; an inbox you read)
 
+   - OMS_OWNER_ALERT_EMAIL (optional; gets an alert for every new website order, defaults to OMS_EMAIL_REPLY_TO)
+
+Owner alerts also work before the domain is verified: with only OMS_RESEND_API_KEY and OMS_OWNER_ALERT_EMAIL set, they come from Resend's test sender, which delivers only to the address that owns the Resend account. Customer emails wait for OMS_EMAIL_FROM.
+
 SMTP fallback, used only without a Resend key: OMS_SMTP_HOST, OMS_SMTP_PORT (587, STARTTLS), OMS_SMTP_USER, OMS_SMTP_PASSWORD, plus OMS_EMAIL_FROM.
 
 Any order with an email address gets updates: website checkout, the optional Email field on New order and on the lead page, or an `Email: address` line in the notes. No email means no updates. Statuses: received (website orders), confirmed, booked, packed, dispatched, delivered, collected. Delivered comes from the FDE report refresh and is only sent to customers who already received an earlier update, so old orders are never mailed.

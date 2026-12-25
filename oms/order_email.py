@@ -18,6 +18,8 @@ NOTES={
  'dispatched':'Your parcel is with FDE and on its way to you.',
  'delivered':'FDE shows your parcel as delivered. If you have not received it, please contact us.',
  'collected':'Thank you for collecting your order.'}
+OWNER_ALERT='new_order_alert'  # Outbox status for the shop owner's copy, never a customer email.
+RESEND_TEST_SENDER='onboarding@resend.dev'  # Resend delivers from this only to its account owner.
 SUPPORT='WhatsApp 072 127 2082'
 def address(value):
  value=str(value or '').strip()
@@ -43,7 +45,7 @@ def migrate(c):
  DROP TRIGGER IF EXISTS email_courier_delivered;
  CREATE TRIGGER email_courier_delivered AFTER INSERT ON fde_observations WHEN NEW.status='delivered'
  BEGIN INSERT INTO order_email_outbox(lead_id,order_id,status,tracking,email) SELECT o.lead_id,o.id,'delivered',o.tracking,k.email FROM orders o JOIN order_email_contacts k ON k.lead_id=o.lead_id
-  WHERE replace(upper(o.tracking),'CCP','')=NEW.tracking AND EXISTS(SELECT 1 FROM order_email_outbox e WHERE e.lead_id=o.lead_id AND e.state='sent')
+  WHERE replace(upper(o.tracking),'CCP','')=NEW.tracking AND EXISTS(SELECT 1 FROM order_email_outbox e WHERE e.lead_id=o.lead_id AND e.state='sent' AND e.status!='new_order_alert')
   AND NOT EXISTS(SELECT 1 FROM order_email_outbox e WHERE e.lead_id=o.lead_id AND e.status='delivered'); END;
  ''')
  columns={row[1] for row in c.execute('PRAGMA table_info(order_email_outbox)')}
@@ -54,7 +56,11 @@ def migrate(c):
   email=from_data({'notes':row['notes']})
   if email:c.execute('INSERT OR IGNORE INTO order_email_contacts VALUES(?,?)',(row['lead_id'],email))
  c.commit()
+def owner_address():
+ return address(os.environ.get('OMS_OWNER_ALERT_EMAIL')) or address(os.environ.get('OMS_EMAIL_REPLY_TO'))
 def remember(c,lead_id,data):
+ owner=owner_address()
+ if owner:c.execute('INSERT OR IGNORE INTO order_email_outbox(lead_id,status,email) VALUES(?,?,?)',(lead_id,OWNER_ALERT,owner))
  email=from_data(data)
  if email:
   c.execute('INSERT OR IGNORE INTO order_email_contacts VALUES(?,?)',(lead_id,email))
@@ -72,7 +78,25 @@ def provider():
  if os.environ.get('OMS_RESEND_API_KEY','').strip():return 'resend'
  return 'smtp' if all(os.environ.get(k) for k in ('OMS_SMTP_HOST','OMS_SMTP_USER','OMS_SMTP_PASSWORD')) else ''
 def configured():return bool(provider())
+def owner_only():
+ """A Resend key alone is enough for owner alerts, before the domain is verified."""
+ return not provider() and bool(os.environ.get('OMS_RESEND_API_KEY','').strip()) and bool(owner_address())
+def owner_message(row):
+ sender=address(os.environ.get('OMS_EMAIL_FROM')) or RESEND_TEST_SENDER;ref='WEB-%06d'%row['lead_id']
+ total='Rs. {:,.2f}'.format((row['total_cents'] or 0)/100);bank=row['payment']=='bank'
+ m=EmailMessage();m['From']=f'PRINTPRO3D OMS <{sender}>';m['To']=row['email']
+ m['Subject']=f"New order {ref} · {total} · {'Bank transfer' if bank else 'Cash on delivery'}"
+ m['Message-ID']=f"<oms-status-{row['id']}@{sender.split('@')[-1]}>";m['Date']=formatdate(localtime=False)
+ facts=[('Order',ref),('Customer',row['name']),('Phone',row['phone']),('Address',f"{row['address']}, {row['city']}"),
+  ('Items',row['product']),('Total',total),('Payment','Bank transfer, check the payment first' if bank else 'Cash on delivery'),('Notes',row['notes'])]
+ host=os.environ.get('RAILWAY_PUBLIC_DOMAIN','').strip();link=f"https://{host}/leads/{row['lead_id']}" if host else ''
+ m.set_content('New website order.\n\n'+''.join(f'{k}: {v}\n' for k,v in facts)+(f'\nOpen in OMS: {link}\n' if link else ''))
+ cells=''.join(f'<tr><td style="padding:6px 16px 6px 0;color:#686868;vertical-align:top">{escape(k)}</td><td style="padding:6px 0;white-space:pre-line">{escape(v)}</td></tr>' for k,v in facts)
+ button=f'<p style="margin:20px 0 0"><a href="{escape(link)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px">Open in OMS</a></p>' if link else ''
+ m.add_alternative(f'<!doctype html><html lang="en"><body style="margin:0;padding:24px 16px;font-family:Arial,Helvetica,sans-serif;color:#111111;font-size:15px;line-height:1.5"><h1 style="margin:0 0 12px;font-size:20px">New website order</h1><table role="presentation" style="border-collapse:collapse">{cells}</table>{button}</body></html>',subtype='html')
+ return m
 def message(row):
+ if row['status']==OWNER_ALERT:return owner_message(row)
  sender=address(os.environ['OMS_EMAIL_FROM']);ref=('PP3D-%06d'%row['order_id']) if row['order_id'] else ('WEB-%06d'%row['lead_id'])
  title,note=STATUSES[row['status']],NOTES[row['status']]
  m=EmailMessage();m['From']=f'PRINTPRO3D <{sender}>';m['To']=row['email']
@@ -117,13 +141,13 @@ def send_resend(mail,key):
  except OSError:raise Retry('Email service could not be reached.') from None
 
 def send_one(c,transport=None):
- kind=provider()
+ alerts_only=owner_only();kind='resend' if alerts_only else provider()
  if not kind:return False
  transport=transport or (send_resend if kind=='resend' else send_smtp);now=int(time.time())
  with c:
   c.execute('BEGIN IMMEDIATE')
   c.execute("UPDATE order_email_outbox SET state='stale',detail='Older than 24 hours; not sent automatically.' WHERE state='queued' AND created_at<?",(now-86400,))
-  row=c.execute("SELECT e.*,l.name,l.product FROM order_email_outbox e JOIN leads l ON l.id=e.lead_id WHERE e.state='queued' AND e.next_attempt<=? ORDER BY e.id LIMIT 1",(now,)).fetchone()
+  row=c.execute("SELECT e.*,l.name,l.product,l.phone,l.address,l.city,l.notes,w.payment,w.total_cents FROM order_email_outbox e JOIN leads l ON l.id=e.lead_id LEFT JOIN website_orders w ON w.lead_id=l.id WHERE e.state='queued' AND e.next_attempt<=? AND (? OR e.status=?) ORDER BY e.id LIMIT 1",(now,not alerts_only,OWNER_ALERT)).fetchone()
   if not row:return False
   c.execute("UPDATE order_email_outbox SET state='sending',attempts=attempts+1 WHERE id=?",(row['id'],))
  later=0
@@ -139,11 +163,11 @@ def send_one(c,transport=None):
 def recover(c):
  """A restart mid-send: safe to repeat with Resend, uncertain with SMTP."""
  with c:
-  if provider()=='resend':c.execute("UPDATE order_email_outbox SET state='queued' WHERE state='sending'")
+  if provider()=='resend' or owner_only():c.execute("UPDATE order_email_outbox SET state='queued' WHERE state='sending'")
   else:c.execute("UPDATE order_email_outbox SET state='needs_review',detail='Server restarted during send. Review before resending.' WHERE state='sending'")
 
 def start(app):
- if not configured():return
+ if not configured() and not owner_only():return
  with sqlite3.connect(app.config['DATABASE'],timeout=10) as c:recover(c)
  def work():
   while True:

@@ -111,3 +111,24 @@ class EmailTests(unittest.TestCase):
    for status in order_email.STATUSES:
     mail=order_email.message(dict(id=1,lead_id=1,order_id=1,status=status,tracking='1777',email='a@example.com',name='A',product='Rack'))
     self.assertIn('Tracking ID: 1777',mail.get_body(('plain',)).get_content())
+ def drain(self):
+  sent=[]
+  while order_email.send_one(self.c,lambda mail,key:sent.append(mail)):pass
+  return sent
+ def test_owner_alert_for_order_without_customer_email(self):
+  with patch.dict(os.environ,dict(self.RESEND,OMS_OWNER_ALERT_EMAIL='owner@example.com',RAILWAY_PUBLIC_DOMAIN='oms.example.com'),clear=True):
+   self.intake();self.intake();sent=self.drain()
+  self.assertEqual([m['To'] for m in sent],['owner@example.com'])
+  self.assertIn('Rs. 2,000.00',sent[0]['Subject'])
+  text=sent[0].get_body(('plain',)).get_content()
+  self.assertIn('0771234567',text);self.assertIn('https://oms.example.com/leads/1',text)
+ def test_key_only_sends_owner_alert_but_no_customer_email(self):
+  with patch.dict(os.environ,{'OMS_RESEND_API_KEY':'re_test','OMS_OWNER_ALERT_EMAIL':'owner@example.com'},clear=True):
+   self.intake(email='buyer@example.com');sent=self.drain()
+  self.assertEqual([m['To'] for m in sent],['owner@example.com']);self.assertIn('onboarding@resend.dev',sent[0]['From'])
+  self.assertEqual(self.states(),{'new_order_alert':'sent','received':'queued'})
+ def test_owner_alert_alone_does_not_unlock_delivered_email(self):
+  with patch.dict(os.environ,{'OMS_RESEND_API_KEY':'re_test','OMS_OWNER_ALERT_EMAIL':'owner@example.com'},clear=True):
+   self.intake(email='buyer@example.com');self.drain()
+  with self.c:self.c.execute("INSERT INTO orders(lead_id,tracking,status) VALUES(1,'17770000','dispatched')")
+  self.deliver();self.assertNotIn('delivered',self.states())
