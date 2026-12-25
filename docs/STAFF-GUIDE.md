@@ -1,6 +1,6 @@
 # PRINTPRO3D print, scan and pack
 
-1. Caller uses **Save order & add next** to enter all confirmed orders. Saving does not print.
+1. Caller uses **Save order** to enter all confirmed orders. Saving does not print.
 2. Open **Print labels**, select the ready orders (or Select all), and click **Print selected · 2 per A4**. The screen shows label count and sheet count. Labels are paired left/right on landscape A4. An odd last label leaves one blank half.
 3. Check the HP printout. Cut at the middle line and attach the supplied courier sticker in the empty sticker box. Leave the OMS barcode visible.
 4. Open **Scan & book**. Scan the OMS PP3D barcode, then the courier CCP barcode. Configure the USB scanner to send Enter after each scan. Without a scanner, select the order and type the courier number.

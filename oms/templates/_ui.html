@@ -1,0 +1,31 @@
+{# Shared pieces. Labels are what staff read; the database values never change. #}
+{% macro chip(value,label=None) %}
+{%- set names={'new':'To call','callback':'Call back','awaiting_booking':'Awaiting booking','booked':'Booked','packed':'Packed','dispatched':'Handed to courier','awaiting_collection':'Awaiting collection','collected':'Collected','needs_review':'Needs review','invalid_phone':'Fix mobile number','awaiting_setup':'Waiting for setup','return_pending':'Returning'} -%}
+{%- set good=['dispatched','collected','delivered','sent','succeeded','resolved','approved','spooled','accepted'] -%}
+{%- set wait=['new','callback','awaiting_booking','awaiting_collection','pending','ready','requested','awaiting_setup','rescheduled','rearranged','held','login_required'] -%}
+{%- set bad=['blocked','failed','needs_review','invalid_phone','declined','return_pending','unknown_result','partial'] -%}
+<span class="chip {{ 'good' if value in good else 'wait' if value in wait else 'bad' if value in bad else 'info' }}">{{ label or names.get(value) or value|replace('_',' ')|capitalize }}</span>
+{%- endmacro %}
+
+{% macro ref(id) %}<a class="ref" href="/orders/{{ id }}">PP3D-{{ '%06d'|format(id) }}</a>{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+
+{% macro link(href,label,count=0) %}
+{%- set p=request.path -%}
+{%- set here=p==href or (href=='/' and (p.startswith('/orders') or p.startswith('/leads'))) -%}
+<li><a href="{{ href }}"{% if here %} aria-current="page"{% endif %}{% if count %} data-waiting{% endif %}>{{ label }}{% if count %}<span class="nav-count" title="{{ count }} waiting">{{ count }}</span>{% endif %}</a></li>
+{%- endmacro %}
+
+{% macro navigation(n) %}
+{%- set staff=session.get('role')!='packer' -%}
+<ul class="nav-group flow">{% if staff %}{{ link('/','Orders',n.calls) }}{% endif %}{{ link('/labels','Print labels',n.labels) }}{{ link('/scan','Scan & book',n.scan) }}{{ link('/packing','Packing',n.pack) }}{% if staff %}{{ link('/handovers','Courier handovers',n.handover) }}{% endif %}</ul>
+{% if staff %}
+<p class="nav-title">Shop</p><ul class="nav-group">{{ link('/dashboard','Overview') }}{{ link('/website-overview','Website') }}{{ link('/inventory','Stock') }}{{ link('/confirmations','Confirm via WhatsApp') }}</ul>
+{% endif %}
+<p class="nav-title">System</p><ul class="nav-group">{% if staff %}{{ link('/courier','Courier queue') }}{% if config.CLOUD_MODE and session.get('role') in ('admin','caller') %}{{ link('/station','Home PC') }}{% endif %}{% endif %}{{ link('/help','Help') }}</ul>
+{% endmacro %}
+
+{% macro signout() %}{% if session.get('role') %}<form class="signout" method="post" action="/logout">{{ csrf() }}<button>Sign out</button></form>{% endif %}{% endmacro %}
+
+{% macro icon(name) %}<svg viewBox="0 0 24 24" aria-hidden="true">{{ {'orders':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>','print':'<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>','scan':'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>','pack':'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>','more':'<path d="M4 7h16M4 12h16M4 17h16"/>'}[name]|safe }}</svg>{% endmacro %}

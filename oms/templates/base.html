@@ -1,1 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRINTPRO3D · Order desk</title><link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}"></head><body><header><div><strong>PRINTPRO3D</strong><small>ORDER WORKSPACE</small></div><nav>{% if session.get('packing_only') %}<a class="active" href="/packing">Packing</a>{% else %}{% if session.get('role') != 'packer' %}<a class="{{ 'active' if request.path=='/website-overview' else '' }}" href="/website-overview">Website overview</a><a class="{{ 'active' if request.path=='/dashboard' else '' }}" href="/dashboard">Overview</a><a class="{{ 'active' if request.path=='/' else '' }}" href="/">01 · Orders</a>{% endif %}<a class="{{ 'active' if request.path=='/labels' else '' }}" href="/labels">02 · Print labels</a><a class="{{ 'active' if request.path=='/scan' else '' }}" href="/scan">03 · Scan & book</a>{% if session.get('role') != 'packer' %}<a href="/inventory">Stock</a><a href="/courier">Courier</a><a href="/confirmations">Confirm via WhatsApp</a>{% endif %}{% if config.CLOUD_MODE and session.get('role') in ('admin','caller') %}<a href="/station">Home PC</a>{% endif %}<a href="/help">Help</a>{% if session.get('role') in ('admin','caller') %}<a href="/handovers">Courier handovers</a>{% endif %}{% endif %}{% if session.get('role') %}<form class="inline" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary compact">Sign out</button></form>{% endif %}</nav></header><main>{% block content %}{% endblock %}</main></body></html>
+{% import '_ui.html' as ui with context %}
+{%- set full_nav=not session.get('packing_only') and request.path!='/login' and (session.get('role') or not (named_users or config.ADMIN_PASSWORD)) -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>{% block title %}Order desk{% endblock %} | PRINTPRO3D</title>
+<link rel="preload" href="{{ url_for('static',filename='fonts/geist.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="{{ 'shell' if full_nav else 'simple' }}">
+<a class="skip" href="#content">Skip to content</a>
+{% if full_nav %}{% set n=work_counts() %}
+<nav class="rail" aria-label="Main"><a class="wordmark" href="{{ '/packing' if session.get('role')=='packer' else '/' }}">PRINTPRO3D<span>Order desk</span></a>{{ ui.navigation(n) }}{{ ui.signout() }}</nav>
+<header class="topbar"><a class="wordmark" href="{{ '/packing' if session.get('role')=='packer' else '/' }}">PRINTPRO3D<span>Order desk</span></a></header>
+{% else %}
+<header class="topbar"><span class="wordmark">PRINTPRO3D<span>Order desk</span></span>{{ ui.signout() }}</header>
+{% endif %}
+<main id="content"><div class="wrap">{% block content %}{% endblock %}</div></main>
+{% if full_nav %}
+<nav class="tabs" aria-label="Daily steps">
+{% for href,label,icon,count in [('/','Orders','orders',n.calls),('/labels','Print','print',n.labels),('/scan','Scan','scan',n.scan),('/packing','Pack','pack',n.pack)] %}{% if href!='/' or session.get('role')!='packer' %}<a href="{{ href }}"{% if request.path==href %} aria-current="page"{% endif %}>{{ ui.icon(icon) }}{{ label }}{% if count %}<span class="nav-count">{{ count }}</span>{% endif %}</a>{% endif %}{% endfor %}
+<button type="button" popovertarget="menu">{{ ui.icon('more') }}More</button>
+</nav>
+<nav class="menu" id="menu" popover aria-label="All pages">{{ ui.navigation(n) }}{{ ui.signout() }}</nav>
+{% endif %}
+</body>
+</html>

@@ -1,46 +1,42 @@
-{% extends 'base.html' %}{% block content %}
-<div class="hero"><div><p class="eyebrow">PRINTPRO3D / BUSINESS OVERVIEW</p><h1>Your business at a glance.</h1><p class="muted">All-time OMS orders · amounts in LKR · courier timestamps in Sri Lanka time</p></div><a class="button" href="/">Add an order →</a></div>
-<p><a class="button" href="/website-overview">Website visitors & orders →</a> <a class="button" href="/handovers">View parcel handover counts →</a></p>
-<section><h2>Stock overview</h2><p><strong>{{ stock|length }}</strong> managed products · <strong>{{ stock.values()|sum }}</strong> units available · <strong>{{ stock.values()|select("equalto",0)|list|length }}</strong> sold out</p><a class="button" href="/inventory">Manage stock →</a></section>
+{% extends 'base.html' %}{% block title %}Overview{% endblock %}{% block content %}
+{% set busy=sync.state in ['requested','running'] %}
+<div class="page-head"><div><h1>Business overview</h1><p>All orders so far, in Sri Lankan rupees and Sri Lanka time.</p></div><div class="actions"><a class="button secondary" href="/website-overview">Website visitors</a><a class="button" href="/">New order</a></div></div>
+<div class="figures">
+<a href="/scan" class="{{ 'waiting' if data.to_book }}"><span>To book</span><b>{{ data.to_book }}</b><small>orders waiting for a courier booking</small></a>
+<a href="/packing" class="{{ 'waiting' if data.to_pack }}"><span>To pack</span><b>{{ data.to_pack }}</b><small>orders not packed yet</small></a>
+<a href="/packing?status=packed" class="{{ 'waiting' if data.ready }}"><span>To hand over</span><b>{{ data.ready }}</b><small>packed and ready for the courier</small></a>
+<div><span>Total order value</span><b>{{ '{:,.0f}'.format(data.total_value/100) }}</b><small>Rs., from {{ data.orders|length }} confirmed orders</small></div>
+<div><span>Delivered value</span><b>{{ '{:,.0f}'.format(data.delivered_value/100) }}</b><small>Rs., by FDE delivery status</small></div>
+</div>
+<details class="fine"><summary>How these are counted</summary><p>Order value is the saved COD amount and may include delivery charges. It is not profit or money received. Delivered value is based on observed FDE delivery status; settlement is not verified. {{ data.excluded }} test order(s) excluded. Unclear rack descriptions are shown below rather than guessed.</p></details>
+<div class="two"><section><h2>Racks to send</h2><p class="muted">{{ data.pending_racks }} racks with no handover recorded in OMS or seen at FDE, out of {{ data.total_racks }} ordered.</p>
+{% for colour,hex in [('black','#22272c'),('white','#ffffff'),('gray','#8c949d')] %}<div class="colour-row"><span class="swatch" style="background:{{ hex }}"></span><strong>{{ colour|title }}</strong><b>{{ data.colours.get(colour,0) }}</b><small>{{ data.all_colours.get(colour,0) }} ordered</small></div>{% endfor %}</section>
+<section><h2>Check these</h2><ul class="rows">
+<li>Customers to call back <b><a href="#callbacks">{{ callbacks|length }}</a></b></li>
+<li>Orders with unclear rack counts <b><a href="#order-list">{{ data.issues|length }}</a></b></li>
+<li>Tracked orders with no FDE status in the saved snapshot <b>{{ data.courier_unknown }}</b></li>
+<li>Products sold out <b><a href="/inventory">{{ stock.values()|select("equalto",0)|list|length }}</a></b></li></ul>
+<p class="muted">{{ stock|length }} managed products, {{ stock.values()|sum }} units in stock. <a href="/inventory">Manage stock</a></p></section></div>
+<section id="courier-overview"><div class="panel-head"><h2>Where your parcels are</h2><form method="post" action="/dashboard/refresh-courier">{{ ui.csrf() }}<button class="secondary small" {% if busy %}disabled{% endif %}>{{ 'Refreshing…' if busy else 'Refresh FDE data' }}</button></form></div>
+<p class="muted">{{ sync.detail or 'Refresh to read parcel status from the signed-in FDE browser.' }} Last refresh finished: {{ stamp(sync.finished_at) }}. {{ 'FDE worker connected.' if worker.online else ('Start the home Windows station to refresh.' if config.CLOUD_MODE else 'Start start_fde.command to refresh.') }}</p>
+<div class="figures">{% for key,report in reports.items() %}{% set t=totals.get(key) %}<a target="_blank" rel="noopener" href="https://www.fdedomestic.com/client/{{ report[1] }}"><span>{{ report[0] }}</span><b>{{ t.total if t else '–' }}</b><small>{{ stamp(t.observed_at) if t else 'No data yet' }}</small></a>{% endfor %}</div>
+{% if totals.get('rearranged') %}<p class="notice"><strong>{{ totals.rearranged.total }} rearranged</strong> parcels may need a customer follow-up. Open Rearranged to review the courier’s details.</p>{% endif %}
+{% if totals.get('return_pending') %}<p class="notice"><strong>{{ totals.return_pending.total }} returning</strong> parcels need follow-up before another delivery attempt.</p>{% endif %}
+<p class="muted">These counts cover your entire FDE account, including parcels added before OMS. Each one is a separate FDE report, so do not add them to OMS order totals.</p></section>
+<section id="callbacks"><h2>Customers to call back <span class="count">{{ callbacks|length }}</span></h2>
+{% if callbacks %}<table class="stack"><thead><tr><th>Customer</th><th>FDE status</th><th>Call</th><th>Follow-up</th><th></th></tr></thead><tbody>
+{% for r in callbacks %}<tr><td class="lead"><strong>{{ r.name or 'Not matched to an OMS order' }}</strong>{% if r.id %}<br>{{ ui.ref(r.id) }}{% endif %}</td>
+<td>{{ ui.chip(r.status) }}<small>{{ r.tracking }}, {{ stamp(r.observed_at) }}{% if now-r.observed_at > 900 %} (old snapshot){% endif %}</small></td>
+<td>{% if r.phone %}<a href="tel:{{ r.phone }}">{{ r.phone }}</a>{% else %}Open FDE for contact details{% endif %}</td>
+<td>WhatsApp: {{ (r.message_state or 'not queued')|replace('_',' ') }}{% if r.contacted_at %}<small>Contacted {{ stamp(r.contacted_at) }}</small>{% endif %}</td>
+<td class="end">{% if r.id %}<form method="post" action="/dashboard/callbacks/{{ r.id }}/contacted">{{ ui.csrf() }}<button class="secondary small">Mark contacted</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="empty">No rescheduled or rearranged parcels in the saved snapshot.</p>{% endif %}
+<details class="fine"><summary>How follow-ups work</summary><p>FDE rescheduled and rearranged parcels are requested every 5 minutes while the home station and FDE login are available; this is not instant tracking. The courier reason is not supplied by the current station, so “no answer” is not assumed. One automatic WhatsApp follow-up is sent per matching OMS order, after a fresh complete exception report. Sent means a WhatsApp sent check mark, not delivery or a reply.</p></details></section>
+<section id="order-list"><h2>Orders and racks</h2>{% if data.orders %}<table class="stack"><thead><tr><th>Order</th><th>Racks</th><th>Value, Rs.</th><th>Stage</th><th>FDE status</th><th>Tracking</th></tr></thead><tbody>
+{% for o in data.orders %}<tr><td class="lead">{{ ui.ref(o.id) }}<br>{{ o.name }}<small>{{ o.product }}</small></td><td>{% for colour,count in o.colours.items() %}{% if count %}{{ colour|title }} {{ count }}<br>{% endif %}{% endfor %}{% if o.warning %}{% if 'Not identified' not in o.warning %}{{ ui.chip('failed','Check count') }}{% endif %}<small>{{ o.warning }}</small>{% endif %}<details><summary>Adjust</summary><form method="post" action="/dashboard/orders/{{ o.id }}/racks">{{ ui.csrf() }}{% for colour in ['black','white','gray'] %}<label>{{ colour|title }}<input type="number" min="0" max="1000" name="{{ colour }}" value="{{ o.colours.get(colour,0) }}" required></label>{% endfor %}<button class="secondary small">Save counts</button></form></details></td><td data-label="Rs.">{{ '{:,.2f}'.format(o.cod_cents/100) }}</td><td>{{ ui.chip(o.status) }}</td><td data-label="FDE">{{ reports[o.courier_status][0] if o.courier_status in reports else 'Unknown' }}{% if o.observed_at %}<small>{{ stamp(o.observed_at) }}</small>{% endif %}</td><td data-label="Tracking">{{ o.tracking or 'Not booked' }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">Confirmed orders appear here.</p>{% endif %}
+<details class="fine"><summary>About FDE status</summary><p>This is the last observed status, not a live guarantee. Waiting and exception queues are read across up to 20 pages; other reports sample the latest page for order matching. An unmatched order stays Unknown.</p></details></section>
 {% include "rack_margin.html" %}
 {% include "ad_payments.html" %}
-<div class="stats overview-cards">
-<div class="stat"><small>TOTAL ORDER VALUE / COD</small><b>{{ '{:,.2f}'.format(data.total_value/100) }}</b><span>{{ data.orders|length }} confirmed orders</span></div>
-<div class="stat"><small>RACKS TO SEND</small><b>{{ data.pending_racks }}</b><span>No handover recorded in OMS or observed at FDE</span></div>
-<div class="stat"><small>ORDERS TO PACK</small><b>{{ data.to_pack }}</b><span>{{ data.ready }} packed and ready</span></div>
-<div class="stat"><small>AWAITING COURIER BOOKING</small><b>{{ data.to_book }}</b><span>{{ data.total_racks }} racks ordered in total</span></div>
-</div>
-<p class="muted">Order value is the saved COD amount and may include delivery charges. It is not profit or money received. {{ data.excluded }} test order(s) excluded. Unclear rack descriptions are shown below rather than guessed.</p>
-<div class="grid dashboard-grid"><section><h2>Rack colours to send</h2><p class="muted">Use this list for production and packing.</p>
-{% for colour,hex in [('black','#22272c'),('white','#f5f5f5'),('gray','#8c949d')] %}<div class="colour-row"><span class="swatch" style="background:{{ hex }}"></span><strong>{{ colour|title }}</strong><b>{{ data.colours.get(colour,0) }}</b><small>{{ data.all_colours.get(colour,0) }} ordered total</small></div>{% endfor %}
-</section><section><h2>What needs attention</h2><ul>
-<li><strong>{{ data.to_book }}</strong> order(s) still need a courier booking.</li>
-<li><strong>{{ data.to_pack }}</strong> order(s) still need packing.</li>
-<li><strong>{{ data.ready }}</strong> packed order(s) are ready for handover.</li>
-<li><strong>{{ data.issues|length }}</strong> product description(s) need rack counts checked.</li>
-<li><strong>{{ data.courier_unknown }}</strong> tracked order(s) have no matching FDE status in the saved snapshot.</li>
-</ul><p>Delivered OMS order value: <strong>LKR {{ '{:,.2f}'.format(data.delivered_value/100) }}</strong><br><small>Based on observed FDE delivery status; settlement is not verified.</small></p>
-</section></div>
-<section id="courier-overview"><div class="hero"><div><p class="eyebrow">FDE ACCOUNT / COURIER OVERVIEW</p><h2>Where your parcels are</h2></div><form method="post" action="/dashboard/refresh-courier"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button {% if sync.state in ['requested','running'] %}disabled{% endif %}>{{ 'Refreshing…' if sync.state in ['requested','running'] else 'Refresh FDE data' }}</button></form></div>
-<p>{{ sync.detail or 'Refresh to read parcel status from the signed-in FDE browser.' }}<br><small>Last refresh finished: {{ stamp(sync.finished_at) }} · {{ 'FDE worker connected' if worker.online else ('Start the home Windows station to refresh' if config.CLOUD_MODE else 'Start start_fde.command to refresh') }}</small></p>
-<p class="muted">These counts cover your entire FDE account, including parcels added before OMS. Each card is a separate FDE report; do not add them to OMS order totals.</p>
-<div class="stats courier-cards">{% for key,report in reports.items() %}{% set t=totals.get(key) %}<a class="stat" target="_blank" rel="noopener" href="https://www.fdedomestic.com/client/{{ report[1] }}"><small>{{ report[0]|upper }}</small><b>{{ t.total if t else '—' }}</b><small>{{ stamp(t.observed_at) if t else 'No data yet' }}</small></a>{% endfor %}</div>
-{% if totals.get('rearranged') %}<p><strong>{{ totals.rearranged.total }} rearranged</strong> parcels may need a customer follow-up. Open the Rearranged card to review the courier’s details.</p>{% endif %}
-{% if totals.get('return_pending') %}<p><strong>{{ totals.return_pending.total }} returning</strong> parcels need follow-up before another delivery attempt.</p>{% endif %}
-</section>
-<section id="callbacks"><h2>Customers to call back · {{ callbacks|length }} parcels</h2>
-<p>FDE rescheduled / rearranged parcels. Updates are requested every 5 minutes while the home station and FDE login are available; this is not instant tracking. The courier reason is not supplied by the current station, so “no answer” is not assumed.</p>
-<p>One automatic WhatsApp follow-up per matching OMS order, after a fresh complete exception report. Sent means a WhatsApp sent check mark, not delivery or a reply.</p>
-<div class="scroll"><table><thead><tr><th>Customer / order</th><th>Tracking / FDE status</th><th>Call</th><th>Follow-up</th></tr></thead><tbody>
-{% for r in callbacks %}<tr><td>{{ r.name or 'Not matched to an OMS order' }}{% if r.id %}<br><a href="/orders/{{ r.id }}">PP3D-{{ '%06d'|format(r.id) }}</a>{% endif %}</td>
-<td>{{ r.tracking }}<br>{{ r.status|title }}<br><small>{{ stamp(r.observed_at) }}{% if now-r.observed_at > 900 %} · OLD SNAPSHOT{% endif %}</small></td>
-<td>{% if r.phone %}<a href="tel:{{ r.phone }}">{{ r.phone }}</a>{% else %}Open FDE for contact details{% endif %}</td>
-<td>WhatsApp: {{ r.message_state or 'Not queued' }}{% if r.contacted_at %}<br>Contacted: {{ stamp(r.contacted_at) }}{% endif %}
-{% if r.id %}<form method="post" action="/dashboard/callbacks/{{ r.id }}/contacted"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary">Mark contacted</button></form>{% endif %}</td></tr>
-{% else %}<tr><td colspan="4">No rescheduled or rearranged parcels in the saved snapshot.</td></tr>{% endfor %}</tbody></table></div></section>
-<section><h2>Orders & rack breakdown</h2><p class="muted">FDE status is the last observed status, not a live guarantee. Waiting and exception queues are read across up to 20 pages; other reports sample the latest page for order matching. An unmatched order remains Unknown.</p><div class="scroll"><table><thead><tr><th>Order / customer</th><th>Racks</th><th>Order value</th><th>OMS stage</th><th>FDE status</th><th>Tracking</th></tr></thead><tbody>
-{% for o in data.orders %}<tr><td><a href="/orders/{{ o.id }}">PP3D-{{ '%06d'|format(o.id) }}</a><br>{{ o.name }}<br><small>{{ o.product }}</small></td><td>{% for colour,n in o.colours.items() %}{% if n %}{{ colour|title }} {{ n }}<br>{% endif %}{% endfor %}{% if o.warning %}<span class="error">{{ o.warning }}</span>{% endif %}<details><summary>Adjust counts</summary><form method="post" action="/dashboard/orders/{{ o.id }}/racks"><input type="hidden" name="csrf" value="{{ session.csrf }}">{% for colour in ['black','white','gray'] %}<label>{{ colour|title }}<input type="number" min="0" max="1000" name="{{ colour }}" value="{{ o.colours.get(colour,0) }}" required></label>{% endfor %}<button class="secondary">Save counts</button></form></details></td><td>{{ '{:,.2f}'.format(o.cod_cents/100) }}</td><td>{{ o.status|replace('_',' ')|title }}</td><td>{{ reports[o.courier_status][0] if o.courier_status in reports else 'Unknown' }}{% if o.observed_at %}<br><small>{{ stamp(o.observed_at) }}</small>{% endif %}</td><td>{{ o.tracking or 'Not booked' }}</td></tr>{% endfor %}
-</tbody></table></div></section>
-<style>.overview-cards,.courier-cards{display:grid}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-cards .stat,.courier-cards .stat{min-width:0}.overview-cards{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.overview-cards .stat b{font-size:30px}.courier-cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.courier-cards a{text-decoration:none;color:inherit}.colour-row{display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid #eee}.colour-row b{margin-left:auto;font-size:30px}.colour-row small{width:120px;text-align:right}.swatch{width:30px;height:30px;border-radius:50%;border:1px solid #bbb}.stat span{font-size:13px;color:#68717c}@media(max-width:800px){.dashboard-grid{grid-template-columns:1fr}.colour-row{gap:10px}.colour-row small{width:95px}} </style>
-<div id="dashboard-refreshing" data-busy="{{ 1 if sync.state in ['requested','running'] else 0 }}"></div><script src="{{ url_for('static',filename='dashboard.js') }}" defer></script>
+<div id="dashboard-refreshing" data-busy="{{ 1 if busy else 0 }}"></div><script src="{{ url_for('static',filename='dashboard.js') }}" defer></script>
 {% endblock %}

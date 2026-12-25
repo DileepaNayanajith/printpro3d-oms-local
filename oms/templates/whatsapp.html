@@ -1,9 +1,6 @@
-{% extends 'base.html' %}{% block content %}
-<h1>WhatsApp tracking updates</h1>
-<p><strong>{{ whatsapp_status }}</strong></p>
-<p>After packing scans a parcel OUT, its dispatch message is queued automatically. Keep the PRINTPRO3D WhatsApp browser open and signed in. Booking alone does not send a message. Orders already messaged are not sent again.</p>
-<p>“Sent” means WhatsApp showed a sent check mark, not that the customer read it. “Needs review” messages are never retried automatically.</p>
-<table><thead><tr><th>Order</th><th>Status</th><th>Message</th></tr></thead><tbody>
-{% for m in messages %}<tr><td><a href="/orders/{{ m.order_id }}">PP3D-{{ '%06d'|format(m.order_id) }}</a></td><td>{{ m.state|replace('_',' ') }}<br><small>{{ m.detail }}</small>{% if m.state=='blocked' %}<form method="post" action="/whatsapp/{{ m.id }}/retry"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Retry after checking browser</button></form>{% endif %}</td><td style="white-space:pre-line">{{ m.body }}</td></tr>
-{% else %}<tr><td colspan="3">No tracking messages yet. Your next parcel scanned OUT will appear here.</td></tr>{% endfor %}
-</tbody></table>{% endblock %}
+{% extends 'base.html' %}{% block title %}Tracking messages{% endblock %}{% block content %}
+<div class="page-head"><div><h1>Tracking messages</h1><p>When a parcel is scanned out, the customer’s WhatsApp message is queued automatically.</p></div>{{ ui.chip('sent' if whatsapp_online else 'pending',whatsapp_status) }}</div>
+<details class="fine"><summary>How sending works</summary><p>Keep the PRINTPRO3D WhatsApp browser open and signed in. Booking alone does not send a message, and orders already messaged are not sent again. “Sent” means WhatsApp showed a sent check mark, not that the customer read it. “Needs review” messages are never retried automatically.</p></details>
+<section>{% if messages %}<table class="stack"><thead><tr><th>Order</th><th>Status</th><th>Message</th></tr></thead><tbody>
+{% for m in messages %}<tr><td class="lead">{{ ui.ref(m.order_id) }}</td><td>{{ ui.chip(m.state) }}<small>{{ m.detail }}</small>{% if m.state=='blocked' %}<form method="post" action="/whatsapp/{{ m.id }}/retry">{{ ui.csrf() }}<button class="secondary small">Retry after checking browser</button></form>{% endif %}</td><td class="prewrap">{{ m.body }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="empty">No tracking messages yet. The next parcel you scan out appears here.</p>{% endif %}</section>{% endblock %}

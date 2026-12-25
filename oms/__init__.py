@@ -109,9 +109,19 @@ def create_app(config=None):
         db().execute('SELECT 1')
         return jsonify(ok=True)
 
+    def work_counts():
+        """Orders waiting at each daily step, shown beside the navigation links."""
+        return dict(db().execute('''SELECT
+          (SELECT count(*) FROM leads WHERE status IN ('new','callback')) AS calls,
+          (SELECT count(*) FROM print_jobs WHERE state='ready') AS labels,
+          (SELECT count(*) FROM booking_jobs j JOIN print_jobs p ON p.order_id=j.order_id
+             WHERE j.state='pending' AND (p.marked_printed=1 OR p.state='spooled')) AS scan,
+          (SELECT count(*) FROM orders WHERE status='booked') AS pack,
+          (SELECT count(*) FROM orders WHERE status='packed') AS handover''').fetchone())
+
     @app.context_processor
     def automation_context():
-        return {'job_labels': automation.STATE_LABELS, 'worker': automation.worker_status(db()),
+        return {'work_counts':work_counts,'job_labels': automation.STATE_LABELS, 'worker': automation.worker_status(db()),
                 'print_state':lambda oid:db().execute('SELECT * FROM print_jobs WHERE order_id=?',(oid,)).fetchone(), 'named_users':has_users(), 'new_intake_key':lambda:secrets.token_urlsafe(24)}
 
     def has_users():
