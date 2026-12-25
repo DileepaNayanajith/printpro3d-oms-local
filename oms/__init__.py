@@ -351,6 +351,12 @@ def create_app(config=None):
         except ValueError as exc:abort(400,str(exc))
         return data
 
+    def order_email_field():
+        value=request.form.get('email','').strip()
+        if value and not order_email.address(value):
+            abort(400,'Check the customer email address, or leave it empty.')
+        return value
+
     @app.get('/intake-products')
     @role_required(admin=True)
     def intake_products():
@@ -402,6 +408,7 @@ def create_app(config=None):
                 if existing:
                     return redirect(url_for('index',saved=existing['id']) if request.form.get('return_to')=='desk' else url_for('order',order_id=existing['id']))
             cur = db().execute('INSERT INTO leads('+','.join(data)+') VALUES('+','.join('?' for _ in data)+')', tuple(data.values()))
+            order_email.save_contact(db(),cur.lastrowid,dict(data,email=order_email_field()))
             if confirm:
                 order_id=db().execute('INSERT INTO orders(lead_id) VALUES(?)',(cur.lastrowid,)).lastrowid
                 create_delivery_job(order_id,data['delivery_method'])
@@ -437,6 +444,7 @@ def create_app(config=None):
                 if current['status'] == 'qualified':
                     return redirect('/')  # A double-click cannot create another order.
                 db().execute('UPDATE leads SET '+','.join(k+'=?' for k in data)+' WHERE id=?',(*data.values(),lead_id))
+                order_email.save_contact(db(),lead_id,dict(data,email=order_email_field()))
                 status = {'qualify':'qualified','reject':'rejected','callback':'callback'}.get(action,'new')
                 db().execute('UPDATE leads SET status=? WHERE id=?',(status,lead_id))
                 if action == 'qualify':

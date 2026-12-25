@@ -1,17 +1,20 @@
 # Customer emails and browser controls
 
 ## Email setup (disabled until configured)
-Use a business mailbox you own, for example orders@your-domain.lk. Configure the mail provider's STARTTLS SMTP credentials as private Railway variables:
+Emails go out through [Resend](https://resend.com) over HTTPS. Railway blocks SMTP below its Pro plan, so SMTP is only a fallback for other hosting.
 
-- OMS_SMTP_HOST
-- OMS_SMTP_PORT (587 by default; STARTTLS required, not implicit SSL 465)
-- OMS_SMTP_USER
-- OMS_SMTP_PASSWORD (provider app password / SMTP credential, not in Git)
-- OMS_EMAIL_FROM (the verified sender email address only)
+1. Create a Resend account, add the domain `printpro3d.lk`, and add the DNS records Resend shows at the domain's DNS provider. Wait until Resend shows the domain as verified.
+2. Create a Resend API key with sending access.
+3. Add private Railway variables to the OMS service:
+   - OMS_RESEND_API_KEY (never in Git)
+   - OMS_EMAIL_FROM (address only, on the verified domain, e.g. orders@printpro3d.lk)
+   - OMS_EMAIL_REPLY_TO (optional; an inbox you read)
 
-Configure the provider's SPF/DKIM records for your domain before sending to customers. This repository does not provision a mailbox or DNS.
+SMTP fallback, used only without a Resend key: OMS_SMTP_HOST, OMS_SMTP_PORT (587, STARTTLS), OMS_SMTP_USER, OMS_SMTP_PASSWORD, plus OMS_EMAIL_FROM.
 
-New website orders may supply optional `email`, or the existing checkout `Email: address` line in notes. No email means no email updates. Existing explicit email notes are retained for future status changes, without sending historical updates. Status events are received, confirmed, booked, packed and dispatched. Saved status is the source of truth; booked does not claim dispatch. Each order/status is queued once. The SMTP worker runs in the cloud process. Unconfigured or older-than-24-hour messages are not sent. SMTP acceptance is not proof of inbox delivery. Ambiguous send failures require review, never automatic resend. See `/email-updates` as owner.
+Any order with an email address gets updates: website checkout, the optional Email field on New order and on the lead page, or an `Email: address` line in the notes. No email means no updates. Statuses: received (website orders), confirmed, booked, packed, dispatched, delivered, collected. Delivered comes from the FDE report refresh and is only sent to customers who already received an earlier update, so old orders are never mailed.
+
+Each order/status is queued once. Messages older than 24 hours are not sent. Resend failures that may be temporary are retried with an idempotency key, so a retry cannot send twice; refused messages and uncertain SMTP sends are held for review. Acceptance is not proof of inbox delivery. See `/email-updates` as owner.
 
 ## Mac buttons
 The browser controller is a small paired agent. It accepts only FDE or WhatsApp worker launch requests, never arbitrary shell commands. Owner-only buttons are on `/station`, require CSRF and an online controller. Requests expire after five minutes and are consumed once. Existing OS worker locks prevent duplicate browser workers.
