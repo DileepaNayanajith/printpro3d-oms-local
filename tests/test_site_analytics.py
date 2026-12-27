@@ -55,6 +55,26 @@ class AnalyticsTests(unittest.TestCase):
         with patch('oms.site_analytics.time.time',return_value=midnight+1):
             self.assertEqual(site_analytics.overview(self.c)['today'],0)
             self.assertEqual(site_analytics.overview(self.c)['views'],0)
+    def test_flash_counts_per_firmware_dedupe_and_validate(self):
+        flash=dict(self.data,page='/flash',flash={'firmware':'PRINTPRO3D AI desk chatbot','version':'1.1.0'})
+        self.assertEqual(self.post(flash).status_code,204)
+        self.assertEqual(self.post(flash).status_code,204)  # same event, counted once
+        again=dict(flash,visitor=str(uuid.uuid4()),event=str(uuid.uuid4()))
+        self.assertEqual(self.post(again).status_code,204)
+        result=site_analytics.overview(self.c)
+        self.assertEqual((result['flashes_total'],result['flashes_today']),(2,2))
+        self.assertEqual((result['flashes'][0]['firmware'],result['flashes'][0]['version'],result['flashes'][0]['count']),('PRINTPRO3D AI desk chatbot','1.1.0',2))
+        page=self.client.get('/website-overview')
+        self.assertIn(b'Firmware flashes',page.data)
+        self.assertIn(b'PRINTPRO3D AI desk chatbot',page.data)
+    def test_flash_requires_flash_page_and_safe_firmware(self):
+        for bad in [dict(self.data,page='/',flash={'firmware':'x','version':'1'}),
+                    dict(self.data,page='/flash',flash={'firmware':'<script>','version':'1'}),
+                    dict(self.data,page='/flash',flash={'firmware':'ok','version':'x'*40}),
+                    dict(self.data,page='/flash',event=None,flash={'firmware':'ok','version':'1'}),
+                    dict(self.data,page='/flash',flash='notadict')]:
+            self.assertEqual(self.post(dict(bad,visitor=str(uuid.uuid4())) if bad.get('event') else bad).status_code,400)
+        self.assertEqual(self.c.execute('SELECT count(*) FROM site_flashes').fetchone()[0],0)
     def test_website_order_value_and_review_visible(self):
         data=dict(request_id='fixture-website-order-123',name='Sample buyer',phone='0771234567',address='Test address',city='Colombo',product='Black rack',quantity=1,total_cents=185000,payment='bank')
         response=self.client.post('/api/website/orders',json=data,headers={'Authorization':'Bearer fixture-token'})
