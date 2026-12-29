@@ -129,3 +129,13 @@ class LabelFlowTests(unittest.TestCase):
         self.assertEqual(self.conn.execute('SELECT state FROM print_jobs').fetchone()[0],'manual')
         labels.queue_batch(self.conn,[1])
         self.assertEqual(self.conn.execute('SELECT state FROM print_jobs').fetchone()[0],'queued')
+
+    def test_empty_address_lines_do_not_change_the_label(self):
+        from reportlab.pdfgen import canvas
+        sender={'name':'Test sender','address':'Sample sender address','phone':'0771234567'}
+        order=dict(order_id=1,name='Test',city='Colombo',phone='0771234567',product='Print',quantity=1,cod_cents=10000)
+        def content(address):
+            c=canvas.Canvas(str(self.root/'x.pdf'),pageCompression=0,invariant=1)
+            labels.draw_label(c,{**order,'address':address},sender)
+            return '\n'.join(c._code)
+        self.assertEqual(content('No. 1\r\n\r\n \r\nTemple Road\r\n\r\n'),content('No. 1\nTemple Road'))

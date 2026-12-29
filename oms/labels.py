@@ -66,6 +66,7 @@ def draw_label(c, order, sender):
     def rule(y,thick=0.7):c.setLineWidth(thick);c.line(frame,y,edge,y)
     def clean(value):
         value=str(value or '').replace('\r','').replace('\t',' ').strip()
+        value='\n'.join(line.strip() for line in value.split('\n') if line.strip())
         # Fail visibly rather than silently replacing unsupported glyphs.
         if any(ord(ch) not in GLYPHS for ch in value if ch!='\n'):raise ValueError('The label font cannot print some characters.')
         return value
