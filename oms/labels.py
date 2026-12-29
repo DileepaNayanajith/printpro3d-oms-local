@@ -9,6 +9,8 @@ from xml.sax.saxutils import escape
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode import code128, qr
 from reportlab.graphics.shapes import Drawing
@@ -35,27 +37,45 @@ def enqueue(conn, order_id):
 
 
 SITE='https://printpro3d.lk'
-# Catalogue titles use inch marks that Helvetica cannot draw.
-INCH_MARKS=str.maketrans({'\u2033':'"','\u2032':"'"})
+FONTS=Path(__file__).parent/'data/fonts'
+pdfmetrics.registerFont(TTFont('Waybill',FONTS/'Geist-Regular.ttf'))
+pdfmetrics.registerFont(TTFont('Waybill-Bold',FONTS/'Geist-Bold.ttf'))
+GLYPHS=pdfmetrics.getFont('Waybill').face.charToGlyph
+
+
+def draw_care_icons(c,x,y):
+    """Fragile glass and keep-dry umbrella, 9 mm tall, from the left edge x."""
+    c.saveState();c.translate(x,y);c.scale(mm,mm)
+    c.setLineWidth(0.55);c.setLineCap(1);c.setLineJoin(1)
+    p=c.beginPath();p.moveTo(1,9);p.lineTo(6,9);p.curveTo(6,5.6,5.2,4.2,3.5,4.2);p.curveTo(1.8,4.2,1,5.6,1,9);p.close();c.drawPath(p)
+    c.line(3.5,4.2,3.5,0.6);c.line(1.7,0.4,5.3,0.4)
+    p=c.beginPath();p.moveTo(3.9,9);p.lineTo(3.1,7.6);p.lineTo(4,6.9);p.lineTo(3.4,5.8);c.drawPath(p)
+    p=c.beginPath();p.moveTo(10,5);p.curveTo(10.3,10,17.7,10,18,5);p.curveTo(17.2,5.9,15.8,5.9,15.3,5)
+    p.curveTo(14.7,5.9,13.3,5.9,12.7,5);p.curveTo(12.2,5.9,10.8,5.9,10,5);p.close();c.drawPath(p)
+    p=c.beginPath();p.moveTo(14,5.6);p.lineTo(14,1.3);p.curveTo(14,0.1,12.2,0.1,12.2,1.3);c.drawPath(p)
+    c.restoreState()
 
 
 def draw_label(c, order, sender):
-    """Black-only A5 waybill: who and where first, then money, then our own details."""
-    left=10*mm; right=138*mm; width=right-left
+    """Black-only A5 waybill. The cash to collect is the one solid black area."""
+    frame=6*mm; edge=142*mm; left=11*mm; right=137*mm; width=right-left; middle=75*mm
     ref='PP3D-%06d'%order['order_id']
     def text(value,x,y,size=11,bold=False,align='left'):
-        c.setFont('Helvetica-Bold' if bold else 'Helvetica',size)
+        c.setFont('Waybill-Bold' if bold else 'Waybill',size)
         {'left':c.drawString,'right':c.drawRightString,'center':c.drawCentredString}[align](x,y,str(value))
+    def rule(y,thick=0.7):c.setLineWidth(thick);c.line(frame,y,edge,y)
+    def clean(value):
+        value=str(value or '').replace('\r','').replace('\t',' ').strip()
+        # Fail visibly rather than silently replacing unsupported glyphs.
+        if any(ord(ch) not in GLYPHS for ch in value if ch!='\n'):raise ValueError('The label font cannot print some characters.')
+        return value
     def block(parts,x,top,w,h,smallest=8):
         """Draw (text, size, bold) parts, shrinking them together until they fit."""
-        for value,_,_ in parts:
-            # Fail visibly rather than silently replacing unsupported glyphs.
-            value.encode('cp1252')
         largest=max(size for _,size,_ in parts);scale=1.0
         while largest*scale>=smallest:
             drawn=[]
             for value,size,bold in parts:
-                style=ParagraphStyle('label',fontName='Helvetica-Bold' if bold else 'Helvetica',fontSize=size*scale,leading=size*scale*1.25,splitLongWords=1)
+                style=ParagraphStyle('label',fontName='Waybill-Bold' if bold else 'Waybill',fontSize=size*scale,leading=size*scale*1.25,splitLongWords=1)
                 p=Paragraph(escape(value).replace('\n','<br/>'),style)
                 drawn.append((p,p.wrap(w,h)[1]))
             if sum(used for _,used in drawn)<=h:
@@ -65,50 +85,61 @@ def draw_label(c, order, sender):
                 return
             scale-=0.05
         raise ValueError('Text is too long for the label; shorten the address or item description.')
-    def clean(value):return str(value or '').translate(INCH_MARKS).strip()
     def phone(value):
         digits=clean(value)
         return digits[:3]+' '+digits[3:6]+' '+digits[6:] if re.fullmatch(r'0\d{9}',digits) else digits
 
-    c.setLineWidth(1.2)
-    c.rect(6*mm,7*mm,136*mm,196*mm)
     # Brand and order number
-    c.rect(6*mm,187*mm,136*mm,16*mm,fill=1)
-    c.setFillColorRGB(1,1,1)
-    text('PRINTPRO3D',left,192*mm,23,True)
-    text(ref,right,192*mm,16,True,'right')
-    c.setFillColorRGB(0,0,0)
-    # Recipient
-    text('DELIVER TO',left,180.5*mm,9,True)
-    block([(clean(order['name']),18,True),(clean(order['address']),14,False),(clean(order['city']),17,True)],left,178*mm,width,47*mm,9)
-    text('TEL',left,121*mm,10,True)
-    text(phone(order['phone']),left+11*mm,120*mm,21,True)
-    # Money
-    c.rect(6*mm,98*mm,136*mm,17*mm)
-    c.rect(6*mm,98*mm,32*mm,17*mm,fill=1)
-    c.setFillColorRGB(1,1,1);text('COD',22*mm,103*mm,22,True,'center');c.setFillColorRGB(0,0,0)
-    text('Rs. '+format(order['cod_cents']/100,',.2f'),43*mm,103*mm,24,True)
-    if not order['cod_cents']:text('Nothing to collect',right,104*mm,11,True,'right')
+    text('PRINTPRO3D',left,190.5*mm,25,True)
+    text('Order',right,197*mm,8.5,False,'right')
+    text(ref,right,190.5*mm,15,True,'right')
+    rule(185.5*mm,1.8)
+    # Recipient: address, then the two things a rider looks for
+    text('Deliver to',left,179.5*mm,8.5)
+    block([(clean(order['name']),20,True),(clean(order['address']),15,False)],left,178*mm,width,36*mm,9)
+    rule(140*mm)
+    c.line(middle,122*mm,middle,140*mm)
+    text('City',left,135*mm,8.5)
+    block([(clean(order['city']),19,True)],left,133.5*mm,middle-left-3*mm,10.5*mm,7)
+    text('Phone',middle+5*mm,135*mm,8.5)
+    block([(phone(order['phone']),19,True)],middle+5*mm,133.5*mm,right-middle-5*mm,10.5*mm,7)
+    # Money: solid black when the rider must collect, plain when not
+    amount='Rs. '+format(order['cod_cents']/100,',.2f')
+    if order['cod_cents']:
+        c.rect(frame,101*mm,edge-frame,21*mm,fill=1,stroke=0)
+        c.setFillColorRGB(1,1,1)
+        text('COD',left,109.5*mm,20,True);text('Cash on delivery',left,104.7*mm,9)
+        text(amount,right,107*mm,32,True,'right')
+        c.setFillColorRGB(0,0,0)
+    else:
+        rule(122*mm);rule(101*mm)
+        text('COD',left,109.5*mm,20,True);text('Nothing to collect',left,104.7*mm,9)
+        text(amount,right,107*mm,32,True,'right')
     # Contents
-    block([(clean(str(order['quantity'])+' x '+order['product']),11,False)],left,96*mm,width,11*mm,7)
+    text('Contents',left,95.5*mm,8.5)
+    block([(clean(str(order['quantity'])+' × '+order['product']),11.5,False)],left,94*mm,100*mm,11*mm,6.5)
+    draw_care_icons(c,118.5*mm,86*mm)
     # Space for the courier's own sticker
-    c.saveState();c.setLineWidth(0.8);c.setDash(4,3)
-    c.rect(left,53*mm,width,30*mm);c.restoreState()
-    text('COURIER TRACKING STICKER',left+3*mm,55.5*mm,8)
+    c.saveState();c.setLineWidth(0.8);c.setDash(3,3)
+    c.roundRect(left,51*mm,width,30*mm,2.5*mm);c.restoreState()
+    text('Courier tracking sticker here',(left+right)/2,65*mm,9,False,'center')
     # Sender, order barcode and shop
-    c.line(6*mm,49*mm,142*mm,49*mm)
-    text('FROM',left,43.5*mm,9,True)
-    block([(clean(sender['name']),11,True),(', '.join(line.strip(' ,') for line in clean(sender['address']).splitlines() if line.strip(' ,'))+'\nTel '+phone(sender['phone']),10,False)],left,42*mm,84*mm,17*mm,7)
-    barcode=code128.Code128(ref,barHeight=10*mm,barWidth=0.32*mm)
+    rule(48*mm)
+    text('From',left,42.5*mm,8.5)
+    address=', '.join(line.strip(' ,') for line in clean(sender['address']).splitlines() if line.strip(' ,'))
+    block([(clean(sender['name']),11,True),(address+'\n'+phone(sender['phone']),10,False)],left,41*mm,86*mm,15*mm,7)
+    barcode=code128.Code128(ref,barHeight=10.5*mm,barWidth=0.34*mm)
     # Code128 adds its own quiet zone, so step back to line the bars up with the text.
     barcode.drawOn(c,left-barcode.lquiet,14.5*mm)
-    text(ref,left,10*mm,10,True)
-    side=30*mm
+    text(ref,left,10*mm,9.5,True)
+    side=30*mm;centre=right-13.5*mm
     code=qr.QrCodeWidget(SITE,barLevel='M',barBorder=2)
     x0,y0,x1,y1=code.getBounds()
     drawing=Drawing(side,side,transform=[side/(x1-x0),0,0,side/(y1-y0),0,0]);drawing.add(code)
-    renderPDF.draw(drawing,c,107*mm,17*mm)
-    text('printpro3d.lk',122*mm,12.5*mm,12,True,'center')
+    renderPDF.draw(drawing,c,centre-side/2,16.5*mm)
+    text('printpro3d.lk',centre,11.5*mm,12,True,'center')
+    # Frame last, so its corners stay clean over the black strip
+    c.setLineWidth(1.4);c.roundRect(frame,7*mm,edge-frame,196*mm,3*mm)
 
 
 def render_batch(orders, sender, target):
