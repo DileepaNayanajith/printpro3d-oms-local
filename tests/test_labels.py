@@ -73,6 +73,16 @@ class LabelFlowTests(unittest.TestCase):
         self.assertEqual(self.conn.execute('SELECT COUNT(DISTINCT spool_id) FROM print_jobs').fetchone()[0],1)
         self.assertFalse(labels.print_one(self.conn,self.root,runner))
 
+    def test_waybill_fits_long_details_and_inch_marks_but_rejects_sinhala(self):
+        sender={'name':'PRINTPRO3D','address':'No. 1, Sample Road,\nSample Town,\nSri Lanka','phone':'0771234567'}
+        order=dict(order_id=7,name='A long customer name with several parts',address='\n'.join(['No. 128/4B, Second Lane off the Old Temple Road,']*6),
+            city='Kirindiwela',phone='0771234567',product='1.3\u2033 White OLED Display \u2014 SH1106; '*4,quantity=1,cod_cents=0)
+        target=self.root/'long.pdf'
+        labels.render_label(order,sender,target)
+        self.assertIn(b'/Count 1',target.read_bytes())
+        for change in ({'address':'\u0d9a\u0ddc\u0dc5\u0db9'},{'address':'word '*2000}):
+            with self.assertRaises(ValueError):labels.render_label(dict(order,**change),sender,target)
+
     def test_batch_rejects_empty_and_duplicate_click(self):
         self.assertEqual(self.post('/labels',{}).status_code,400)
         self.assertEqual(self.post('/labels',{'orders':['1','1']}).status_code,302)

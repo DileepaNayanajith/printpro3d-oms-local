@@ -9,7 +9,9 @@ from xml.sax.saxutils import escape
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
-from reportlab.graphics.barcode import code128
+from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode import code128, qr
+from reportlab.graphics.shapes import Drawing
 from reportlab.platypus import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 
@@ -32,44 +34,81 @@ def enqueue(conn, order_id):
     conn.execute("INSERT OR IGNORE INTO print_jobs(order_id,state,message) VALUES(?,'ready','Ready for batch printing')",(order_id,))
 
 
+SITE='https://printpro3d.lk'
+# Catalogue titles use inch marks that Helvetica cannot draw.
+INCH_MARKS=str.maketrans({'\u2033':'"','\u2032':"'"})
+
+
 def draw_label(c, order, sender):
-    left=10*mm; width=128*mm
-    c.setLineWidth(1.4)
-    c.rect(6*mm,7*mm,136*mm,196*mm)
-    def text(value,x,y,size=11,bold=False):
-        c.setFont('Helvetica-Bold' if bold else 'Helvetica',size)
-        c.drawString(x,y,str(value))
-    def block(value,x,y,w,h,size=11):
-        # Fail visibly rather than silently replacing unsupported glyphs.
-        str(value).encode('cp1252')
-        style=ParagraphStyle('label',fontName='Helvetica',fontSize=size,leading=size*1.3)
-        p=Paragraph(escape(str(value)).replace('\n','<br/>'),style)
-        _,used=p.wrap(w,h)
-        if used>h: raise ValueError('Text is too long for the label; shorten the address or item description.')
-        p.drawOn(c,x,y-used)
-    c.rect(left,180*mm,width,17*mm,fill=1)
-    c.setFillColorRGB(1,1,1)
-    text('PRINTPRO3D',left+3*mm,186*mm,21,True)
-    text('PARCEL',110*mm,190*mm,9,True)
-    text('WAYBILL',110*mm,185*mm,9,True)
-    c.setFillColorRGB(0,0,0)
-    c.rect(left,85*mm,width,89*mm)
-    c.line(74*mm,85*mm,74*mm,174*mm)
-    for x,title in [(13*mm,'FROM / SENDER'),(77*mm,'TO / RECIPIENT')]:
-        c.rect(x,163*mm,58*mm,7*mm,fill=1)
-        c.setFillColorRGB(1,1,1);text(title,x+2*mm,165*mm,10,True);c.setFillColorRGB(0,0,0)
-    block(sender['name']+'\n'+sender['address']+'\n\nTEL: '+sender['phone'],13*mm,157*mm,57*mm,66*mm,11)
-    block(order['name']+'\n\n'+order['address']+'\n'+order['city']+'\n\nTEL: '+order['phone'],77*mm,157*mm,57*mm,66*mm,11)
-    c.rect(left,62*mm,width,18*mm)
-    c.rect(left,62*mm,28*mm,18*mm,fill=1)
-    c.setFillColorRGB(1,1,1);text('COD',left+5*mm,68*mm,18,True);c.setFillColorRGB(0,0,0)
-    text('Rs. '+format(order['cod_cents']/100,'.2f'),43*mm,68*mm,19,True)
-    block(str(order['quantity'])+' x '+order['product'],left,59*mm,width,9*mm,9)
-    c.rect(left,28*mm,width,21*mm)
-    text('COURIER TRACKING STICKER',left+3*mm,44*mm,9)
+    """Black-only A5 waybill: who and where first, then money, then our own details."""
+    left=10*mm; right=138*mm; width=right-left
     ref='PP3D-%06d'%order['order_id']
-    barcode=code128.Code128(ref,barHeight=10*mm,barWidth=0.32*mm,humanReadable=True)
-    barcode.drawOn(c,left+10*mm,14*mm)
+    def text(value,x,y,size=11,bold=False,align='left'):
+        c.setFont('Helvetica-Bold' if bold else 'Helvetica',size)
+        {'left':c.drawString,'right':c.drawRightString,'center':c.drawCentredString}[align](x,y,str(value))
+    def block(parts,x,top,w,h,smallest=8):
+        """Draw (text, size, bold) parts, shrinking them together until they fit."""
+        for value,_,_ in parts:
+            # Fail visibly rather than silently replacing unsupported glyphs.
+            value.encode('cp1252')
+        largest=max(size for _,size,_ in parts);scale=1.0
+        while largest*scale>=smallest:
+            drawn=[]
+            for value,size,bold in parts:
+                style=ParagraphStyle('label',fontName='Helvetica-Bold' if bold else 'Helvetica',fontSize=size*scale,leading=size*scale*1.25,splitLongWords=1)
+                p=Paragraph(escape(value).replace('\n','<br/>'),style)
+                drawn.append((p,p.wrap(w,h)[1]))
+            if sum(used for _,used in drawn)<=h:
+                y=top
+                for p,used in drawn:
+                    p.drawOn(c,x,y-used);y-=used
+                return
+            scale-=0.05
+        raise ValueError('Text is too long for the label; shorten the address or item description.')
+    def clean(value):return str(value or '').translate(INCH_MARKS).strip()
+    def phone(value):
+        digits=clean(value)
+        return digits[:3]+' '+digits[3:6]+' '+digits[6:] if re.fullmatch(r'0\d{9}',digits) else digits
+
+    c.setLineWidth(1.2)
+    c.rect(6*mm,7*mm,136*mm,196*mm)
+    # Brand and order number
+    c.rect(6*mm,187*mm,136*mm,16*mm,fill=1)
+    c.setFillColorRGB(1,1,1)
+    text('PRINTPRO3D',left,192*mm,23,True)
+    text(ref,right,192*mm,16,True,'right')
+    c.setFillColorRGB(0,0,0)
+    # Recipient
+    text('DELIVER TO',left,180.5*mm,9,True)
+    block([(clean(order['name']),18,True),(clean(order['address']),14,False),(clean(order['city']),17,True)],left,178*mm,width,47*mm,9)
+    text('TEL',left,121*mm,10,True)
+    text(phone(order['phone']),left+11*mm,120*mm,21,True)
+    # Money
+    c.rect(6*mm,98*mm,136*mm,17*mm)
+    c.rect(6*mm,98*mm,32*mm,17*mm,fill=1)
+    c.setFillColorRGB(1,1,1);text('COD',22*mm,103*mm,22,True,'center');c.setFillColorRGB(0,0,0)
+    text('Rs. '+format(order['cod_cents']/100,',.2f'),43*mm,103*mm,24,True)
+    if not order['cod_cents']:text('Nothing to collect',right,104*mm,11,True,'right')
+    # Contents
+    block([(clean(str(order['quantity'])+' x '+order['product']),11,False)],left,96*mm,width,11*mm,7)
+    # Space for the courier's own sticker
+    c.saveState();c.setLineWidth(0.8);c.setDash(4,3)
+    c.rect(left,53*mm,width,30*mm);c.restoreState()
+    text('COURIER TRACKING STICKER',left+3*mm,55.5*mm,8)
+    # Sender, order barcode and shop
+    c.line(6*mm,49*mm,142*mm,49*mm)
+    text('FROM',left,43.5*mm,9,True)
+    block([(clean(sender['name']),11,True),(', '.join(line.strip(' ,') for line in clean(sender['address']).splitlines() if line.strip(' ,'))+'\nTel '+phone(sender['phone']),10,False)],left,42*mm,84*mm,17*mm,7)
+    barcode=code128.Code128(ref,barHeight=10*mm,barWidth=0.32*mm)
+    # Code128 adds its own quiet zone, so step back to line the bars up with the text.
+    barcode.drawOn(c,left-barcode.lquiet,14.5*mm)
+    text(ref,left,10*mm,10,True)
+    side=30*mm
+    code=qr.QrCodeWidget(SITE,barLevel='M',barBorder=2)
+    x0,y0,x1,y1=code.getBounds()
+    drawing=Drawing(side,side,transform=[side/(x1-x0),0,0,side/(y1-y0),0,0]);drawing.add(code)
+    renderPDF.draw(drawing,c,107*mm,17*mm)
+    text('printpro3d.lk',122*mm,12.5*mm,12,True,'center')
 
 
 def render_batch(orders, sender, target):

@@ -2,7 +2,7 @@
 
 1. Caller uses **Save order** to enter all confirmed orders. Saving does not print.
 2. Open **Print labels**, select the ready orders (or Select all), and click **Print selected · 2 per A4**. The screen shows label count and sheet count. Labels are paired left/right on landscape A4. An odd last label leaves one blank half.
-3. Check the HP printout. Cut at the middle line and attach the supplied courier sticker in the empty sticker box. Leave the OMS barcode visible.
+3. Check the HP printout. Cut at the middle line and attach the supplied courier sticker in the empty sticker box. Leave the OMS barcode visible. The QR code beside it opens printpro3d.lk for the customer; it is not used for packing scans.
 4. Open **Scan & book**. Scan the OMS PP3D barcode, then the courier CCP barcode. Configure the USB scanner to send Enter after each scan. Without a scanner, select the order and type the courier number.
 5. The second scan authorizes one automatic FDE booking using the saved details and rounded-up weight band. The FDE browser must be open and signed in. No packing confirmation is needed to trigger booking. After acceptance, the fields clear and focus returns to the order barcode. Keep scanning while the FDE worker processes orders sequentially. The live list distinguishes queued orders from confirmed bookings.
 6. Pack the items using the packing sheet, match the reference and tracking sticker, attach the label, and mark packed after FDE has confirmed booking.
